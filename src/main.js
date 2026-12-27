@@ -522,3 +522,5 @@ window.setInterval(loadGraduation, GRADUATION_REFRESH_MS);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") loadGraduation();
 });
+
+import "./chart.js";

@@ -227,13 +227,60 @@
             </a>
           </div>
 
-          <div class="glass chart-frame">
-            <iframe
-              title="Live $ABO chart on DexScreener"
-              src="https://dexscreener.com/solana/4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump?embed=1&amp;theme=dark&amp;trades=0&amp;info=0"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-            ></iframe>
+          <div class="glass chart-frame chart-card" id="abo-chart-card">
+            <div class="cc-top">
+              <div class="cc-quote">
+                <div class="cc-price-row">
+                  <span class="cc-price" id="cc-price">—</span>
+                  <span class="cc-change" id="cc-change" hidden></span>
+                </div>
+                <div class="cc-chips">
+                  <span class="cc-chip"><span class="cc-chip-label">MCap</span> <span id="cc-mcap">—</span></span>
+                  <span class="cc-chip"><span class="cc-chip-label">24h Vol</span> <span id="cc-vol">—</span></span>
+                  <span class="cc-chip cc-chip-pair">$ABO / USD</span>
+                </div>
+              </div>
+              <div class="cc-controls">
+                <div class="cc-pills" role="group" aria-label="Chart timeframe">
+                  <button type="button" class="cc-pill" data-tf="5m">5m</button>
+                  <button type="button" class="cc-pill is-active" data-tf="15m" aria-pressed="true">15m</button>
+                  <button type="button" class="cc-pill" data-tf="1h">1H</button>
+                  <button type="button" class="cc-pill" data-tf="4h">4H</button>
+                </div>
+                <div class="cc-pills" role="group" aria-label="Chart style">
+                  <button type="button" class="cc-pill is-active" data-style="area" aria-pressed="true">Area</button>
+                  <button type="button" class="cc-pill" data-style="candles" aria-pressed="false">Candles</button>
+                </div>
+                <div class="cc-pills" role="group" aria-label="Chart scale">
+                  <button type="button" class="cc-pill is-active" data-mode="price" aria-pressed="true">Price</button>
+                  <button type="button" class="cc-pill" data-mode="mcap" aria-pressed="false">MCap</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="cc-readout" id="cc-readout" aria-live="off">
+              <span class="cc-ro-time" id="cc-ro-time">—</span>
+              <span class="cc-ro-item"><b>O</b> <span id="cc-ro-o">—</span></span>
+              <span class="cc-ro-item"><b>H</b> <span id="cc-ro-h">—</span></span>
+              <span class="cc-ro-item"><b>L</b> <span id="cc-ro-l">—</span></span>
+              <span class="cc-ro-item"><b>C</b> <span id="cc-ro-c">—</span></span>
+              <span class="cc-ro-item cc-ro-mc"><b>MCap</b> <span id="cc-ro-mc">—</span></span>
+              <span class="cc-ro-item"><b>Vol</b> <span id="cc-ro-v">—</span></span>
+            </div>
+
+            <div class="cc-canvas-wrap">
+              <div class="cc-canvas" id="cc-canvas" role="img" aria-label="Live $ABO price chart"></div>
+              <div class="cc-status" id="cc-status">Loading live chart…</div>
+            </div>
+
+            <div class="cc-foot">
+              <span class="cc-foot-note"><span class="status-dot" aria-hidden="true"></span> Live on-chain pool data via GeckoTerminal</span>
+              <span class="cc-foot-links">
+                <a href="https://dexscreener.com/solana/4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump" target="_blank" rel="noopener noreferrer">DexScreener ↗</a>
+                <a href="https://www.geckoterminal.com/solana/pools/HaPw2UQon1ko2Q4MKSFvPTx4ut7aXm6BacSVPFshcz2L" target="_blank" rel="noopener noreferrer">GeckoTerminal ↗</a>
+              </span>
+            </div>
+          </div>
           </div>
         </div>
       </section>
