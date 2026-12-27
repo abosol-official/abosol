@@ -409,3 +409,116 @@ window.setInterval(loadBurns, BURNS_REFRESH_MS);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") loadBurns();
 });
+
+const GRADUATION_URL = "/api/graduation";
+const GRADUATION_REFRESH_MS = 60_000;
+const graduationBadge = document.getElementById("graduation-live-badge");
+const graduationLiveLabel = document.getElementById("graduation-live-label");
+const graduationStatus = document.getElementById("graduation-status");
+const graduationPct = document.getElementById("graduation-pct");
+const graduationProgressLabel = document.getElementById("graduation-progress-label");
+const graduationBar = document.getElementById("graduation-bar");
+const graduationFill = document.getElementById("graduation-fill");
+const graduationSol = document.getElementById("graduation-sol");
+const graduationMcap = document.getElementById("graduation-mcap");
+const graduationPrice = document.getElementById("graduation-price");
+const graduationVolume = document.getElementById("graduation-volume");
+const graduationSolscan = document.getElementById("graduation-solscan");
+
+let graduationLoaded = false;
+
+function formatSol(value) {
+  return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + " SOL";
+}
+
+function formatUsdPrecise(value) {
+  const number = toFiniteNumber(value);
+  if (number === null || number < 0) return null;
+  if (number > 0 && number < 1) return formatPrice(number);
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    notation: number >= 100000 ? "compact" : "standard",
+    maximumFractionDigits: number >= 100000 ? 2 : number < 100 ? 2 : 0,
+  }).format(number);
+}
+
+function applyGraduation(data) {
+  if (!data || (data.mint && data.mint !== CA)) return false;
+  const progress = toFiniteNumber(data.progressPct);
+  const realSol = toFiniteNumber(data.realSolReserves);
+  const targetSol = toFiniteNumber(data.targetSol);
+  if (progress === null || realSol === null || targetSol === null) return false;
+  const complete = data.complete === true;
+  const pct = Math.min(100, Math.max(0, complete ? 100 : progress));
+
+  if (graduationPct) graduationPct.textContent = pct.toFixed(2) + "%";
+  if (graduationFill) graduationFill.style.width = pct + "%";
+  if (graduationBar) {
+    graduationBar.setAttribute("aria-valuenow", pct.toFixed(2));
+    graduationBar.setAttribute(
+      "aria-valuetext",
+      pct.toFixed(2) + "% of the Pump.fun bonding curve completed",
+    );
+  }
+  if (graduationSol) graduationSol.textContent = formatSol(realSol) + " / " + formatSol(targetSol) + " target";
+
+  const marketCap = formatUsdPrecise(data.marketCapUsd);
+  const price = formatPrice(data.priceUsd);
+  const volume = formatUsdPrecise(data.volume24hUsd);
+  if (graduationMcap) graduationMcap.textContent = marketCap || "Unavailable";
+  if (graduationPrice) graduationPrice.textContent = price || "Unavailable";
+  if (graduationVolume) graduationVolume.textContent = volume || "Unavailable";
+
+  if (graduationSolscan && typeof data.bondingCurveAddress === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(data.bondingCurveAddress)) {
+    graduationSolscan.href = "https://solscan.io/account/" + data.bondingCurveAddress;
+  }
+
+  if (graduationStatus) {
+    graduationStatus.hidden = false;
+    graduationStatus.classList.toggle("is-graduated", complete);
+    graduationStatus.textContent = complete ? "Graduated to PumpSwap" : "On Pump.fun bonding curve";
+  }
+  if (graduationProgressLabel) {
+    graduationProgressLabel.textContent = complete
+      ? "Bonding curve complete. $ABO has graduated to PumpSwap."
+      : "Bonding curve progress toward PumpSwap";
+  }
+  if (graduationBadge) {
+    graduationBadge.classList.remove("is-fallback");
+    graduationBadge.classList.add("is-live");
+    const updated = data.updatedAt ? new Date(data.updatedAt) : null;
+    graduationBadge.title =
+      "Live on-chain bonding curve, auto-updated from Solana" +
+      (updated && !Number.isNaN(updated.getTime()) ? " · " + updated.toLocaleTimeString("en-US") : "");
+  }
+  if (graduationLiveLabel) graduationLiveLabel.textContent = "Live on-chain curve";
+  graduationLoaded = true;
+  return true;
+}
+
+async function loadGraduation() {
+  if (!graduationBar) return;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(GRADUATION_URL, { signal: controller.signal, headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("graduation unavailable");
+    const payload = await response.json();
+    if (!applyGraduation(payload)) throw new Error("invalid graduation payload");
+  } catch {
+    // Keep the last live figures. Before the first successful load, show no numbers at all.
+    if (!graduationLoaded) {
+      if (graduationBadge) graduationBadge.classList.add("is-fallback");
+      if (graduationLiveLabel) graduationLiveLabel.textContent = "Curve data unavailable";
+    }
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
+loadGraduation();
+window.setInterval(loadGraduation, GRADUATION_REFRESH_MS);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") loadGraduation();
+});

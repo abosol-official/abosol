@@ -325,6 +325,85 @@
             </article>
           </div>
 
+          <article class="glass graduation-card" id="graduation" aria-labelledby="graduation-title">
+            <div class="supply-progress-head graduation-head">
+              <div>
+                <p class="card-kicker">Pump.fun bonding curve</p>
+                <h3 id="graduation-title">PumpSwap Graduation Tracker</h3>
+              </div>
+              <div class="graduation-badges">
+                <span class="live-badge supply-live-badge" id="graduation-live-badge" title="Bonding curve reserves are read automatically from Solana on-chain and refresh every 60 seconds.">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <span id="graduation-live-label">Live on-chain curve</span>
+                </span>
+                <span class="graduation-status" id="graduation-status" hidden></span>
+              </div>
+            </div>
+
+            <div class="graduation-progress-row">
+              <p class="stat graduation-pct"><span id="graduation-pct">—</span></p>
+              <p class="graduation-progress-label" id="graduation-progress-label">Bonding curve progress toward PumpSwap</p>
+            </div>
+
+            <div
+              class="supply-bar graduation-bar"
+              id="graduation-bar"
+              role="progressbar"
+              aria-labelledby="graduation-title"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <span class="graduation-fill" id="graduation-fill"></span>
+            </div>
+            <div class="graduation-scale" aria-hidden="true">
+              <span>0%</span>
+              <span>PumpSwap graduation · 100%</span>
+            </div>
+
+            <dl class="supply-legend graduation-stats">
+              <div>
+                <dt>Real SOL in bonding curve</dt>
+                <dd id="graduation-sol">—</dd>
+              </div>
+              <div>
+                <dt>Market cap</dt>
+                <dd id="graduation-mcap">—</dd>
+              </div>
+              <div>
+                <dt>Price</dt>
+                <dd id="graduation-price">—</dd>
+              </div>
+              <div>
+                <dt>24h volume</dt>
+                <dd id="graduation-volume">—</dd>
+              </div>
+            </dl>
+
+            <p class="graduation-note" id="graduation-note">
+              Progress is the share of the curve's initial 793,100,000 $ABO reserve that has been bought,
+              read directly from the Pump.fun bonding curve account on Solana. The curve graduates at 100%,
+              when roughly 85 SOL of real reserves have accumulated. Market figures come from DexScreener.
+            </p>
+
+            <div class="graduation-links">
+              <a
+                class="chart-link"
+                id="graduation-solscan"
+                href="https://solscan.io/account/HaPw2UQon1ko2Q4MKSFvPTx4ut7aXm6BacSVPFshcz2L"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Verify Curve on Solscan ↗</a
+              >
+              <a
+                class="chart-link"
+                href="https://pump.fun/coin/4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Trade on Pump.fun ↗</a
+              >
+            </div>
+          </article>
+
           <div class="verify-actions">
             <a
               class="btn btn-ghost"

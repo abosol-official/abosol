@@ -10,10 +10,11 @@ Live site: [https://abosol.vercel.app](https://abosol.vercel.app)
 
 $ABO is a Solana token whose public site shows the current supply, the amount permanently burned, and the burn transactions behind those figures.
 
-This repository contains the website source and the two serverless endpoints that query Solana mainnet directly:
+This repository contains the website source and the serverless endpoints that query Solana mainnet directly:
 
 - [`/api/supply`](https://abosol.vercel.app/api/supply) — live token supply and burned amount
 - [`/api/burns`](https://abosol.vercel.app/api/burns) — listed burn transactions, with Solscan links when a signature is available
+- [`/api/graduation`](https://abosol.vercel.app/api/graduation) — live Pump.fun bonding curve progress toward PumpSwap graduation
 
 ## Verified on-chain token details
 
@@ -44,6 +45,8 @@ The site does not store a private ledger of supply or burns.
 
 **`/api/burns`** reads recent signatures for the tracked burn wallet, loads each transaction with `getTransaction` (`jsonParsed`), and keeps instructions that are `burn` or `burnChecked` for this mint on the Token-2022 program. Each live burn includes its transaction signature and a Solscan URL.
 
+**`/api/graduation`** derives the Pump.fun bonding curve address for the $ABO mint (program `6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P`, seeds `["bonding-curve", mint]`) and reads that account from Solana mainnet with `getAccountInfo`. It decodes the curve's real and virtual reserves and its `complete` flag. `progressPct` is the share of the curve's initial real token reserve (793,100,000 $ABO) that has been bought, which is the same bonding curve progress Pump.fun and GeckoTerminal show; it is not `realSolReserves / 85`, because SOL accumulates along a curve rather than in a straight line. `realSolReserves` is the real SOL held in the curve, shown against the approximate 85 SOL graduation target. When the `complete` flag is set, the curve has graduated and `progressPct` is 100. Market cap, price, and 24h volume are added from DexScreener when it is reachable, and are `null` otherwise. The response includes `bondingCurveAddress` so the account can be checked on Solscan. The site shows these values in its "PumpSwap Graduation Tracker" section.
+
 Two earlier burns are listed as verified baseline records (10,101,000 $ABO on 2026-12-25 and 1,952,123 $ABO on 2026-12-26). Those baseline rows do not carry a transaction signature in the API response. Later burns discovered on-chain do.
 
 Public RPC endpoints are tried in order until one answers. No API key is required to read the published endpoints.
@@ -53,6 +56,7 @@ Independent checks:
 1. Open the token on [Solscan](https://solscan.io/token/4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump) and compare supply, decimals, and authorities.
 2. Open [https://abosol.vercel.app/api/supply](https://abosol.vercel.app/api/supply) and compare `currentSupply` with Solscan.
 3. Open [https://abosol.vercel.app/api/burns](https://abosol.vercel.app/api/burns) and follow each `solscanUrl` for burns that include a signature.
+4. Open [https://abosol.vercel.app/api/graduation](https://abosol.vercel.app/api/graduation) and compare the reserves with the bonding curve account on [Solscan](https://solscan.io/account/HaPw2UQon1ko2Q4MKSFvPTx4ut7aXm6BacSVPFshcz2L).
 
 ## Official links
 
@@ -70,6 +74,7 @@ index.html          Landing page
 src/                Landing page scripts and styles
 api/supply.js       Live supply from Solana mainnet
 api/burns.js        Live burn history from Solana mainnet
+api/graduation.js   Live Pump.fun bonding curve graduation progress from Solana mainnet
 public/             Static assets, privacy page, and the mobile web app
 app/                Mobile web app build served at /app/
 ```
@@ -90,7 +95,7 @@ npm run build
 npm run preview
 ```
 
-The Vite dev server serves the static site. The `/api/supply` and `/api/burns` routes are serverless functions on the deployed site; locally they are available on the production deployment linked above.
+The Vite dev server serves the static site. The `/api/supply`, `/api/burns`, and `/api/graduation` routes are serverless functions on the deployed site; locally they are available on the production deployment linked above.
 
 ## License
 
