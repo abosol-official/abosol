@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abosol.vercel.app/sitemap.xml
