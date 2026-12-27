@@ -1450,3 +1450,133 @@ h3 {
     grid-column: span 2;
   }
 }
+
+/* Community Share & Proof Kit */
+.kit-blurbs,
+.kit-visuals {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.kit-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kit-card h3,
+.kit-visuals-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+.kit-blurb {
+  margin: 0;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(6, 8, 15, 0.45);
+  color: #d5deea;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  min-width: 0;
+  flex: 1;
+}
+
+.kit-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kit-actions .btn {
+  width: 100%;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 0.9rem;
+}
+
+.kit-copy.is-copied {
+  background: rgba(20, 241, 149, 0.16);
+  border-color: rgba(20, 241, 149, 0.4);
+  color: var(--emerald);
+}
+
+.kit-visuals-head {
+  margin: 28px 0 14px;
+}
+
+.kit-visual {
+  margin: 0;
+  padding: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.kit-visual img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 14px;
+  background: #06080f;
+}
+
+.kit-visual-logo img {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  max-height: 280px;
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.kit-visual figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  min-width: 0;
+}
+
+.kit-visual figcaption span {
+  font-family: var(--font-display);
+  font-weight: 600;
+  min-width: 0;
+}
+
+.kit-visual figcaption .btn {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 380px) {
+  .kit-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 720px) {
+  .kit-blurbs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kit-visuals {
+    grid-template-columns: 1fr 1fr;
+  }
+}

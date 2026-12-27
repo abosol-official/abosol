@@ -268,6 +268,17 @@ function applySupply(data) {
         formatWhole(currentSupply) + " ABO, " + remainingPct.toFixed(2) + " percent.",
     );
   }
+  setKitBlurb(
+    "kit-blurb-burn",
+    "$ABO on-chain burn proof.\n\n" +
+      formatWhole(burned) + " ABO permanently burned (" + burnedPct.toFixed(2) + "% of the " +
+      formatWhole(initial) + " initial supply).\n\n" +
+      "Permanent Token-2022 burns, verifiable on Solscan.\n\n" +
+      "CA: " + CA + "\n" +
+      "https://solscan.io/token/" + CA + "\n" +
+      "https://abosol.vercel.app",
+  );
+
   if (supplyBadge) {
     supplyBadge.classList.remove("is-fallback");
     supplyBadge.classList.add("is-live");
@@ -452,6 +463,13 @@ function applyGraduation(data) {
   const complete = data.complete === true;
   const pct = Math.min(100, Math.max(0, complete ? 100 : progress));
 
+  setKitBlurb(
+    "kit-blurb-grad",
+    complete
+      ? "$ABO has graduated from Pump.fun to PumpSwap.\n\nBonding curve progress: 100%.\n\nCA: " + CA + "\nhttps://abosol.vercel.app/#graduation"
+      : "$ABO Pump.fun graduation progress: " + pct.toFixed(2) + "%.\n\nThe bonding curve is live and verifiable on-chain.\n\nCA: " + CA + "\nhttps://abosol.vercel.app/#graduation",
+  );
+
   if (graduationPct) graduationPct.textContent = pct.toFixed(2) + "%";
   if (graduationFill) graduationFill.style.width = pct + "%";
   if (graduationBar) {
@@ -524,3 +542,70 @@ document.addEventListener("visibilitychange", () => {
 });
 
 import "./chart.js";
+
+const kitCopyButtons = document.querySelectorAll("[data-kit-copy]");
+
+function kitText(id) {
+  const node = document.getElementById(id);
+  return node ? node.textContent.replace(/\n{3,}/g, "\n\n").trim() : "";
+}
+
+function syncKitShare(id) {
+  const link = document.querySelector('[data-kit-share="' + id + '"]');
+  const text = kitText(id);
+  if (!link || !text) return;
+  link.href = "https://x.com/intent/tweet?text=" + encodeURIComponent(text);
+}
+
+function setKitBlurb(id, text) {
+  const node = document.getElementById(id);
+  if (!node) return;
+  node.textContent = text;
+  syncKitShare(id);
+}
+
+async function copyKitText(value) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    // Clipboard API can be present but denied.
+  }
+  try {
+    const field = document.createElement("textarea");
+    field.value = value;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.left = "-9999px";
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    return copied;
+  } catch {
+    return false;
+  }
+}
+
+kitCopyButtons.forEach((button) => {
+  button.addEventListener("click", async () => {
+    const id = button.getAttribute("data-kit-copy");
+    const ok = await copyKitText(kitText(id));
+    if (!ok) {
+      showToast("Copy failed");
+      return;
+    }
+    const original = "Copy Text";
+    button.classList.add("is-copied");
+    button.textContent = "Copied!";
+    showToast("Text copied");
+    window.setTimeout(() => {
+      button.classList.remove("is-copied");
+      button.textContent = original;
+    }, 1800);
+  });
+});
+
+["kit-blurb-intro", "kit-blurb-burn", "kit-blurb-grad", "kit-blurb-open"].forEach(syncKitShare);
