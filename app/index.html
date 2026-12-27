@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#06080f" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="$ABO — Built on Proof. Live supply, verified on-chain burns and official links." />
+    <link rel="icon" href="./logo.jpg" />
+    <title>ABO — Built on Proof</title>
+    <script type="module" crossorigin src="./assets/index-r-850WHP.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CNJx5vjI.css">
+  <script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <div class="ptr" id="ptr" aria-hidden="true"><div class="ptr-spinner"></div></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <img src="./logo.jpg" alt="$ABO logo" class="brand-logo" width="36" height="36" />
+        <div class="brand-text">
+          <span class="brand-name">$ABO</span>
+          <span class="brand-sub">Built on Proof.</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="tr" aria-pressed="false">TR</button>
+        </div>
+        <button type="button" class="icon-btn" id="refresh-btn" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- TAB 1: PROOF -->
+      <section class="tab is-active" id="tab-proof" data-tab="proof" aria-labelledby="nav-proof">
+        <div class="hero glass">
+          <div class="hero-ring"><img src="./logo.jpg" alt="$ABO logo" width="104" height="104" /></div>
+          <h1 class="hero-title">$ABO</h1>
+          <div class="badge"><span class="dot"></span><span data-i18n="badge">Built on Proof.</span></div>
+          <p class="hero-sub" data-i18n="heroSub">Solana Mainnet · Fair Launch on Pump.fun</p>
+        </div>
+
+        <div class="section-head">
+          <h2 data-i18n="liveSupply">Live supply</h2>
+          <span class="live-pill" id="supply-status"><span class="dot"></span><span data-i18n="loading">Loading…</span></span>
+        </div>
+        <div class="grid-2">
+          <article class="stat glass">
+            <span class="stat-label" data-i18n="currentSupply">Current Supply</span>
+            <strong class="stat-value" id="current-supply">—</strong>
+            <span class="stat-unit">$ABO</span>
+          </article>
+          <article class="stat glass accent">
+            <span class="stat-label" data-i18n="totalBurned">Total Burned</span>
+            <strong class="stat-value green" id="total-burned">—</strong>
+            <span class="stat-unit"><span id="burned-pct">—</span> <span data-i18n="ofSupply">of initial supply</span></span>
+          </article>
+        </div>
+        <article class="glass progress-card">
+          <div class="progress-row">
+            <span data-i18n="burnProgress">Burn progress</span>
+            <strong id="burned-pct-2">—</strong>
+          </div>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="burn-progress">
+            <div class="progress-fill" id="burn-fill"></div>
+          </div>
+          <div class="progress-legend">
+            <span><i class="swatch burned"></i><span data-i18n="burned">Burned</span></span>
+            <span><i class="swatch remain"></i><span data-i18n="remaining">Remaining</span> <b id="remaining-pct">—</b></span>
+          </div>
+          <div class="kv"><span data-i18n="initialSupply">Initial total supply</span><b>1,000,000,000 $ABO</b></div>
+        </article>
+
+        <div class="section-head">
+          <h2 data-i18n="market">Market snapshot</h2>
+          <span class="src" data-i18n="viaDex">via DexScreener</span>
+        </div>
+        <div class="grid-3" id="market">
+          <article class="stat glass small">
+            <span class="stat-label" data-i18n="price">Price</span>
+            <strong class="stat-value sm" id="m-price">—</strong>
+          </article>
+          <article class="stat glass small">
+            <span class="stat-label" data-i18n="liquidity">Liquidity</span>
+            <strong class="stat-value sm" id="m-liq">—</strong>
+          </article>
+          <article class="stat glass small">
+            <span class="stat-label" data-i18n="volume">24h Volume</span>
+            <strong class="stat-value sm" id="m-vol">—</strong>
+          </article>
+        </div>
+        <p class="note" id="market-note" data-i18n="marketNote">Informational market data from DexScreener. Not financial advice.</p>
+
+        <div class="section-head"><h2 data-i18n="contract">Contract address (CA)</h2></div>
+        <article class="glass ca-card">
+          <code class="ca" id="ca-proof">4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump</code>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" data-copy-ca>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span data-i18n="copyCa">Copy CA</span>
+            </button>
+            <a class="btn btn-ghost" href="https://solscan.io/token/4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump" target="_blank" rel="noopener noreferrer" data-i18n="verifySolscan">Verify on Solscan</a>
+          </div>
+          <p class="note" data-i18n="caWarn">Only trust this exact address. Always verify before interacting.</p>
+        </article>
+        <p class="updated" id="updated-proof"></p>
+      </section>
+
+      <!-- TAB 2: BURNS -->
+      <section class="tab" id="tab-burns" data-tab="burns" aria-labelledby="nav-burns" hidden>
+        <div class="page-head">
+          <h1 data-i18n="burnsTitle">Verified Burns</h1>
+          <p data-i18n="burnsSub">Every recorded $ABO supply burn, read live from the public on-chain record.</p>
+        </div>
+        <div class="grid-2">
+          <article class="stat glass accent">
+            <span class="stat-label" data-i18n="totalBurned">Total Burned</span>
+            <strong class="stat-value green" id="burns-total">—</strong>
+            <span class="stat-unit">$ABO</span>
+          </article>
+          <article class="stat glass">
+            <span class="stat-label" data-i18n="burnEvents">Burn records</span>
+            <strong class="stat-value" id="burns-count">—</strong>
+            <span class="stat-unit" id="burns-live"></span>
+          </article>
+        </div>
+        <div class="section-head">
+          <h2 data-i18n="burnHistory">Burn history</h2>
+          <span class="live-pill" id="burns-status"><span class="dot"></span><span data-i18n="loading">Loading…</span></span>
+        </div>
+        <div id="burn-list" class="burn-list" aria-live="polite"></div>
+        <p class="note" data-i18n="burnsNote">Burns permanently remove tokens from supply. Open any transaction on Solscan to verify it yourself.</p>
+        <p class="updated" id="updated-burns"></p>
+      </section>
+
+      <!-- TAB 3: COMMUNITY -->
+      <section class="tab" id="tab-community" data-tab="community" aria-labelledby="nav-community" hidden>
+        <div class="page-head">
+          <h1 data-i18n="communityTitle">Community</h1>
+          <p data-i18n="communitySub">Official $ABO channels and verification links.</p>
+        </div>
+        <div class="links">
+          <a class="link-card glass" href="https://x.com/ABOCommunityy" target="_blank" rel="noopener noreferrer">
+            <span class="link-ico">𝕏</span>
+            <span class="link-text"><b>X</b><small>@ABOCommunityy</small></span>
+            <span class="chev">›</span>
+          </a>
+          <a class="link-card glass" href="https://t.me/ABOCommunity" target="_blank" rel="noopener noreferrer">
+            <span class="link-ico tg"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21.7 3.3 2.9 10.6c-1 .4-1 1.1-.2 1.4l4.8 1.5 1.9 5.7c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5zM8.1 13.2l10.9-6.9c.5-.3 1-.1.6.2l-8.9 8-.3 3.7-1.4-4.3-.9-.7z"/></svg></span>
+            <span class="link-text"><b>Telegram</b><small>@ABOCommunity</small></span>
+            <span class="chev">›</span>
+          </a>
+          <a class="link-card glass" href="https://abosol.vercel.app" target="_blank" rel="noopener noreferrer">
+            <span class="link-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+            <span class="link-text"><b data-i18n="website">Official Website</b><small>abosol.vercel.app</small></span>
+            <span class="chev">›</span>
+          </a>
+          <a class="link-card glass" href="https://pump.fun/coin/4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump" target="_blank" rel="noopener noreferrer">
+            <span class="link-ico">P</span>
+            <span class="link-text"><b>Pump.fun</b><small data-i18n="launchPage">Launch page</small></span>
+            <span class="chev">›</span>
+          </a>
+          <a class="link-card glass" href="https://dexscreener.com/solana/4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump" target="_blank" rel="noopener noreferrer">
+            <span class="link-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg></span>
+            <span class="link-text"><b>DexScreener</b><small data-i18n="chart">Live chart</small></span>
+            <span class="chev">›</span>
+          </a>
+          <a class="link-card glass" href="https://solscan.io/token/4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump" target="_blank" rel="noopener noreferrer">
+            <span class="link-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="link-text"><b>Solscan</b><small data-i18n="explorer">Token on Solana explorer</small></span>
+            <span class="chev">›</span>
+          </a>
+        </div>
+
+        <div class="section-head"><h2 data-i18n="antiScam">Anti-Scam CA Verification</h2></div>
+        <article class="glass scam-card">
+          <div class="scam-head">
+            <span class="shield"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <p data-i18n="antiScamText">Scammers copy names and logos. The only real $ABO is the mint address below. Compare every character.</p>
+          </div>
+          <span class="stat-label" data-i18n="realCa">Real $ABO contract address</span>
+          <code class="ca big" id="ca-community">4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump</code>
+          <label class="stat-label" for="ca-input" data-i18n="pasteCa">Paste an address to check</label>
+          <div class="check-row">
+            <input id="ca-input" class="ca-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="pastePlaceholder" placeholder="Paste contract address" />
+            <button type="button" class="btn btn-ghost btn-compact" id="ca-check" data-i18n="check">Check</button>
+          </div>
+          <p class="check-result" id="ca-result" role="status" hidden></p>
+          <button type="button" class="btn btn-primary full" data-copy-ca>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            <span data-i18n="copyRealCa">Copy real CA</span>
+          </button>
+        </article>
+      </section>
+
+      <!-- TAB: QUESTS -->
+      <section class="tab" id="tab-quests" data-tab="quests" aria-labelledby="nav-quests" hidden>
+        <div class="page-head">
+          <h1 data-i18n="questsTitle">Quests &amp; Proof Points</h1>
+          <p data-i18n="questsSub">Spend time in the app, check in daily and complete community quests to earn Season 1 Proof Points.</p>
+        </div>
+
+        <article class="glass quest-hero">
+          <div class="quest-hero-top">
+            <div class="quest-xp-block">
+              <span class="stat-label" data-i18n="seasonXp">Season 1 Proof Points (XP)</span>
+              <strong class="quest-xp"><span id="q-xp">0</span> <small>XP</small></strong>
+            </div>
+            <div class="quest-session" aria-live="off">
+              <span class="stat-label"><span class="dot"></span><span data-i18n="session">Session</span></span>
+              <strong id="q-session">00:00</strong>
+            </div>
+          </div>
+          <div class="quest-rank-row">
+            <span class="quest-rank"><span class="quest-rank-ico" aria-hidden="true">◆</span><span id="q-rank">Observer</span></span>
+            <span class="quest-next" id="q-next"></span>
+          </div>
+          <div class="progress quest-rank-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="q-rank-bar">
+            <div class="progress-fill" id="q-rank-fill"></div>
+          </div>
+          <div class="quest-tiers" id="q-tiers" aria-hidden="true"></div>
+          <div class="quest-total-time"><span data-i18n="totalTime">Total time in app</span><b id="q-total-time">00:00</b></div>
+        </article>
+
+        <div class="section-head">
+          <h2 data-i18n="timeRewards">Time-in-App Rewards</h2>
+          <span class="src" data-i18n="timeRewardsSrc">active time</span>
+        </div>
+        <div class="quest-list" id="q-time-list"></div>
+
+        <div class="section-head"><h2 data-i18n="dailyCheckin">Daily Check-In</h2></div>
+        <article class="glass quest-card quest-daily">
+          <div class="quest-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/><path d="m9 16 2 2 4-4"/></svg>
+          </div>
+          <div class="quest-body">
+            <div class="quest-title-row">
+              <strong data-i18n="dailyTitle">Daily check-in</strong>
+              <span class="quest-xp-tag">+25 XP</span>
+            </div>
+            <p class="quest-desc"><span data-i18n="streak">Streak</span>: <b id="q-streak">0</b> <span data-i18n="days">days</span> · <span id="q-daily-status"></span></p>
+          </div>
+          <button type="button" class="qbtn" id="q-daily-btn"></button>
+        </article>
+
+        <div class="section-head"><h2 data-i18n="communityQuests">Proof &amp; Community Quests</h2></div>
+        <div class="quest-list" id="q-social-list"></div>
+
+        <div class="section-head">
+          <h2 data-i18n="walletReg">Solana Wallet Registration</h2>
+          <span class="src" data-i18n="optional">Optional</span>
+        </div>
+        <article class="glass quest-wallet">
+          <p class="quest-desc" data-i18n="walletText">Register your Solana wallet to link your Season 1 Proof Points for future community $ABO reward drops.</p>
+          <form class="check-row" id="q-wallet-form" autocomplete="off">
+            <input class="ca-input" id="q-wallet-input" type="text" inputmode="text" spellcheck="false" autocapitalize="off" autocorrect="off" data-i18n-placeholder="walletPlaceholder" placeholder="Your Solana wallet address" aria-label="Solana wallet address" />
+            <button type="submit" class="btn btn-primary btn-compact" id="q-wallet-save" data-i18n="save">Save</button>
+          </form>
+          <p class="check-result" id="q-wallet-msg" hidden></p>
+          <div class="quest-wallet-saved" id="q-wallet-saved" hidden>
+            <code class="ca small-ca" id="q-wallet-addr"></code>
+            <button type="button" class="btn btn-ghost btn-compact" id="q-wallet-remove" data-i18n="remove">Remove</button>
+          </div>
+          <p class="note" data-i18n="walletNote">Only your public address is saved, locally on this device. Never enter a private key or seed phrase. Proof Points are stored on this device and are not tokens; no rewards are paid out instantly.</p>
+        </article>
+        <p class="version" data-i18n="questsFooter">Season 1 · Proof Points are tracked locally on this device.</p>
+      </section>
+
+      <!-- TAB 4: TRANSPARENCY -->
+      <section class="tab" id="tab-transparency" data-tab="transparency" aria-labelledby="nav-transparency" hidden>
+        <div class="page-head">
+          <h1 data-i18n="transparencyTitle">Transparency</h1>
+          <p data-i18n="transparencySub">Launch model, on-chain mint details, privacy and disclaimer.</p>
+        </div>
+
+        <article class="glass info-card">
+          <h2 data-i18n="fairLaunch">Fair Launch</h2>
+          <p data-i18n="fairLaunchText">$ABO was 100% fair-launched on Pump.fun. No presale. Trading and the public record start on Pump.fun and Solana.</p>
+          <ul class="checks">
+            <li data-i18n="fl1">No presale</li>
+            <li data-i18n="fl2">Initial total supply: 1,000,000,000 $ABO</li>
+            <li data-i18n="fl3">Supply burns are recorded publicly on Solana</li>
+          </ul>
+        </article>
+
+        <article class="glass info-card">
+          <h2 data-i18n="mintDetails">Token-2022 mint details</h2>
+          <dl class="details">
+            <div><dt data-i18n="dStandard">Token standard</dt><dd>SPL Token-2022</dd></div>
+            <div><dt data-i18n="dProgram">Program ID</dt><dd class="mono">TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb</dd></div>
+            <div><dt data-i18n="dDecimals">Decimals</dt><dd>6</dd></div>
+            <div><dt data-i18n="dMintAuth">Mint authority</dt><dd class="ok" data-i18n="noneRevoked">None (revoked)</dd></div>
+            <div><dt data-i18n="dFreezeAuth">Freeze authority</dt><dd class="ok" data-i18n="noneRevoked2">None (revoked)</dd></div>
+            <div><dt data-i18n="dMetaAuth">Metadata update authority</dt><dd class="ok" data-i18n="none">None</dd></div>
+            <div><dt data-i18n="dNetwork">Network</dt><dd>Solana Mainnet</dd></div>
+          </dl>
+          <a class="btn btn-ghost full" href="https://solscan.io/token/4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump" target="_blank" rel="noopener noreferrer" data-i18n="verifyMint">Verify mint on Solscan</a>
+        </article>
+
+        <article class="glass info-card">
+          <h2 data-i18n="privacyTitle">Privacy Policy</h2>
+          <p data-i18n="privacyShort">This app collects no personal data, has no user accounts and uses no analytics or advertising trackers. It only reads public Solana and DexScreener data.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="privacy-toggle" aria-expanded="false" aria-controls="privacy-full" data-i18n="readPrivacy">Read full policy</button>
+            <a class="btn btn-ghost" href="https://abosol.vercel.app/privacy.html" target="_blank" rel="noopener noreferrer" data-i18n="openPrivacy">Open online</a>
+          </div>
+          <div id="privacy-full" class="privacy-full" hidden>
+            <p data-i18n="pv1">Data collected: none. The app does not ask for, collect, store or share your name, email, phone number, contacts, location, photos or any other personal information. An optional public Solana wallet address registered in Quests stays only on your device.</p>
+            <p data-i18n="pv2">No accounts, no analytics, no ads, no tracking SDKs.</p>
+            <p data-i18n="pv3">Network requests: to display live data, the app requests public information from abosol.vercel.app (supply and burn records) and the public DexScreener API (market data). Like any internet request, those servers may receive technical data such as your IP address under their own policies. The app itself does not store it.</p>
+            <p data-i18n="pv4">On-device storage: your language choice (EN/TR), your Quests progress (Proof Points, time in app, check-in streak) and, only if you choose to register it, your public Solana wallet address are saved locally on your device. They are never transmitted.</p>
+            <p data-i18n="pv5">No wallet connection: the app never connects to a wallet and never asks for private keys, seed phrases or wallet signatures, and cannot perform transactions. Optional wallet registration only saves a public address you type in.</p>
+            <p data-i18n="pv6">External links (X, Telegram, Pump.fun, DexScreener, Solscan) open outside the app and are governed by their own privacy policies.</p>
+            <p data-i18n="pv7">Children: the app is not directed at children and knowingly collects no data from anyone.</p>
+            <p data-i18n="pv8">Questions: contact the $ABO community on X @ABOCommunityy or Telegram @ABOCommunity.</p>
+          </div>
+        </article>
+
+        <article class="glass info-card disclaimer">
+          <h2 data-i18n="disclaimerTitle">Disclaimer</h2>
+          <p data-i18n="disclaimerText">This app is an informational transparency and community tracker only. It is not financial, investment, legal or tax advice. $ABO is a community/experimental Solana token. The app does not offer trading, custody or wallet services and makes no promise about price or returns. Crypto assets are volatile and risky. Always verify the contract address and do your own research.</p>
+          <code class="ca small-ca">4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump</code>
+        </article>
+        <p class="version">ABO — Built on Proof · v1.0.0</p>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Main">
+      <button type="button" class="tab-btn is-active" id="nav-proof" data-go="proof" aria-current="page">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span data-i18n="tabProof">Proof</span>
+      </button>
+      <button type="button" class="tab-btn" id="nav-burns" data-go="burns">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-2.8 7-6.8 0-4.5-4-6.2-3.5-11.2-3 1.5-4.3 4-4.5 6.2C9.8 8.9 9 7.6 9 6c-2.4 1.9-4 4.9-4 9.2C5 19.2 8 22 12 22z"/></svg>
+        <span data-i18n="tabBurns">Burns</span>
+      </button>
+      <button type="button" class="tab-btn" id="nav-community" data-go="community">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.6c2.2.4 3.6 2.1 4 5"/></svg>
+        <span data-i18n="tabCommunity">Community</span>
+      </button>
+      <button type="button" class="tab-btn" id="nav-quests" data-go="quests">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+        <span data-i18n="tabQuests">Quests</span>
+      </button>
+      <button type="button" class="tab-btn" id="nav-transparency" data-go="transparency">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span data-i18n="tabTransparency">Transparency</span>
+      </button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
