@@ -1,0 +1,76 @@
+
+/* ABO app additions: game card, graduation tracker, live chart, share kit */
+.x-card{padding:16px;margin-top:10px}
+.x-kicker{margin:0 0 4px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--emerald);font-weight:600}
+.x-title{margin:0;font-family:var(--font-display);font-size:1.08rem;font-weight:700;letter-spacing:-.01em}
+.x-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.x-sub{margin:6px 0 0;color:var(--muted);font-size:.82rem;line-height:1.45}
+
+.game-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;color:var(--text);
+  border:1px solid #14f19559;border-radius:var(--radius);padding:14px 16px;margin-top:14px;
+  background:radial-gradient(120% 140% at 0% 0%,#14f1952e,transparent 55%),radial-gradient(120% 140% at 100% 100%,#9945ff33,transparent 55%),var(--bg-elev);
+  box-shadow:0 10px 34px #14f1951a}
+.game-card:active{transform:scale(.985)}
+.game-ico{flex:0 0 auto;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;
+  background:linear-gradient(135deg,#14f195,#9945ff);box-shadow:0 0 22px #14f19555}
+.game-text{flex:1;min-width:0}
+.game-text b{display:block;font-family:var(--font-display);font-size:1.02rem}
+.game-text small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px;line-height:1.35}
+.game-play{flex:0 0 auto;border-radius:999px;padding:8px 12px;font-weight:700;font-size:.8rem;color:#04110b;background:linear-gradient(135deg,#14f195,#7af7c4)}
+
+.grad-pct{font-family:var(--font-display);font-size:2rem;font-weight:700;letter-spacing:-.03em;margin:12px 0 2px;
+  background:linear-gradient(90deg,#14f195,#9d7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad-bar{height:12px;border-radius:999px;background:#ffffff12;overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.grad-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#14f195,#9945ff);box-shadow:0 0 14px #14f19588;transition:width .6s ease}
+.grad-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.68rem;margin-top:5px}
+.grad-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.grad-stats div{background:#ffffff08;border:1px solid var(--line);border-radius:14px;padding:9px 11px;min-width:0}
+.grad-stats dt{color:var(--muted);font-size:.7rem;margin:0}
+.grad-stats dd{margin:3px 0 0;font-weight:600;font-size:.92rem;overflow-wrap:anywhere}
+.grad-status{display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;font-size:.7rem;font-weight:600;border:1px solid #9945ff66;color:#c9b3ff;white-space:nowrap}
+.grad-status.done{border-color:#14f19580;color:var(--emerald)}
+
+.ch-price-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px}
+.ch-price{font-family:var(--font-display);font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.ch-change{font-size:.8rem;font-weight:600;border-radius:999px;padding:2px 8px;background:#ffffff0f}
+.ch-change.up{color:var(--emerald)} .ch-change.down{color:#ff5d73}
+.ch-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ch-chip{font-size:.74rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.ch-chip b{color:var(--text);font-weight:600}
+.ch-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ch-pills{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line)}
+.ch-pill{border:0;background:transparent;color:var(--muted);font-size:.74rem;font-weight:600;padding:6px 9px;border-radius:9px;cursor:pointer;min-height:30px}
+.ch-pill.is-active{background:#14f19524;color:var(--emerald)}
+.ch-readout{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:10px;font-family:var(--font-mono);font-size:.68rem;color:var(--muted);min-height:18px}
+.ch-readout b{color:#c9d3e0;font-weight:500}
+.ch-wrap{position:relative;margin-top:6px;border-radius:14px;overflow:hidden;background:#05070d;border:1px solid var(--line)}
+#ch-canvas{display:block;width:100%;height:250px;touch-action:pan-y}
+.ch-status{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.82rem;background:#05070dcc;text-align:center;padding:12px}
+.ch-status[hidden]{display:none}
+.ch-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:.72rem;color:var(--muted)}
+.ch-foot a{color:var(--emerald);text-decoration:none}
+
+.kit-item{padding:14px;margin-top:10px}
+.kit-item h3{margin:0 0 8px;font-size:.95rem;font-family:var(--font-display)}
+.kit-blurb{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--font-body);font-size:.8rem;line-height:1.5;color:#d6deea;
+  background:#0000004d;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kit-actions{display:flex;gap:8px;margin-top:10px}
+.kit-actions .btn{min-height:40px;font-size:.82rem}
+.kit-visuals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kit-visual{margin:0;padding:8px;border-radius:16px}
+.kit-visual img{display:block;width:100%;height:auto;border-radius:10px;aspect-ratio:16/9;object-fit:cover;background:#05070d}
+.kit-visual figcaption{display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:.78rem;font-weight:600}
+.kit-visual .btn{min-height:38px;font-size:.78rem;padding:0 10px}
+.kit-visual .btn-row2{display:flex;gap:6px}
+.kit-visual .btn-row2 .btn{flex:1 1 0}
+
+.game-overlay{position:fixed;inset:0;z-index:100;background:#06080f;display:flex;flex-direction:column}
+.game-overlay[hidden]{display:none}
+.game-bar{display:flex;align-items:center;gap:10px;padding:calc(8px + var(--sat)) 12px 8px;border-bottom:1px solid var(--line);background:#06080f}
+.game-bar button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line-strong);
+  background:#ffffff0d;color:var(--text);font-weight:600;font-size:.86rem;cursor:pointer}
+.game-bar b{font-family:var(--font-display);font-size:.95rem}
+.game-overlay iframe{flex:1;width:100%;border:0;background:#06080f}
+body.game-open{overflow:hidden}
+
+.x-card .live-pill,#xg-live{white-space:nowrap;flex:0 0 auto}
