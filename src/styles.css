@@ -1580,3 +1580,27 @@ h3 {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Earn $ABO — Community Quests */
+.quests-card { padding: clamp(20px, 4vw, 36px); display: grid; gap: 22px; }
+.quests-card, .quest-tile > div, .quests-pool > div { min-width: 0; }
+.quests-pool { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: center; padding: 18px 20px; border-radius: 18px; border: 1px solid #14f19540; background: radial-gradient(120% 140% at 0% 0%, #14f1951f, transparent 60%), radial-gradient(120% 140% at 100% 100%, #9945ff22, transparent 60%), #ffffff05; }
+.quests-pool-label { margin: 0; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: #14f195; font-weight: 600; }
+.quests-pool-value { margin: 6px 0 0; font-family: "Space Grotesk", Inter, sans-serif; font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 700; letter-spacing: -.02em; }
+.quests-pool-value small { font-size: .55em; color: #9aa6b8; font-weight: 500; }
+.quests-bar { height: 10px; border-radius: 999px; background: #ffffff12; overflow: hidden; margin-top: 10px; border: 1px solid #ffffff14; }
+.quests-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #14f195, #9945ff); transition: width .6s ease; }
+.quests-wallet { margin: 0; font-size: .86rem; color: #b8c2d1; overflow-wrap: anywhere; }
+.quests-wallet code { display: block; margin-top: 4px; font-size: .82rem; color: #e6edf7; overflow-wrap: anywhere; word-break: break-all; white-space: normal; }
+.quests-wallet a { color: #14f195; }
+.quests-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.quest-tile { display: flex; gap: 14px; padding: 16px; border-radius: 16px; border: 1px solid #ffffff14; background: #ffffff05; min-width: 0; }
+.quest-num { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; color: #04110b; background: linear-gradient(135deg, #14f195, #7af7c4); }
+.quest-tile h3 { margin: 0; font-size: 1rem; }
+.quest-tile p { margin: 6px 0 0; color: #b8c2d1; font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+.quest-tile a { color: #14f195; }
+.quest-reward { display: inline-block; margin-top: 8px; font-weight: 700; font-size: .82rem; color: #14f195; border: 1px solid #14f19555; border-radius: 999px; padding: 3px 10px; }
+.quests-rules { margin: 0; padding-left: 18px; color: #b8c2d1; font-size: .9rem; line-height: 1.6; }
+.quests-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.quests-cta .btn { max-width: 100%; }
+@media (max-width: 760px) { .quests-pool, .quests-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -85,6 +85,7 @@
           <a href="#transparency">Transparency</a>
           <a href="#roadmap">Roadmap</a>
           <a href="#share-kit">Share Kit</a>
+          <a href="#quests">Quests</a>
           <a href="#faq">FAQ</a>
           <a href="/game/">Play Game</a>
         </nav>
@@ -115,6 +116,7 @@
         <a href="#transparency">Transparency</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#share-kit">Share Kit</a>
+        <a href="#quests">Quests</a>
         <a href="#faq">FAQ</a>
         <a href="/game/">Play Game</a>
         <a href="https://x.com/ABOCommunityy" target="_blank" rel="noopener noreferrer">Follow on X</a>
@@ -594,6 +596,84 @@
         </div>
       </section>
 
+      <section class="section section-alt" id="quests" aria-labelledby="quests-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Community rewards</p>
+            <h2 id="quests-title">Earn $ABO — Community Quests</h2>
+            <p class="section-lead">
+              Complete simple community quests and receive real $ABO in your Solana wallet from the transparent
+              Reward Pool. Rewards are verified by @ABOOfficialBot and paid in one batch every evening.
+            </p>
+          </div>
+          <article class="glass quests-card">
+            <div class="quests-pool">
+              <div>
+                <p class="quests-pool-label">Live Reward Pool</p>
+                <p class="quests-pool-value"><span id="quests-pool-balance">—</span> <small>/ 1,000,000 $ABO</small></p>
+                <div class="quests-bar" aria-hidden="true"><span id="quests-pool-fill"></span></div>
+              </div>
+              <p class="quests-wallet">
+                Transparent Reward Wallet (Solana)
+                <code id="quests-pool-wallet">97BCg3ytT9KSJgrpjQjFFJHRVj5qWJXjGo7JnTkExZc8</code>
+                <a id="quests-pool-link" href="https://solscan.io/account/97BCg3ytT9KSJgrpjQjFFJHRVj5qWJXjGo7JnTkExZc8" target="_blank" rel="noopener noreferrer">View on Solscan</a>
+              </p>
+            </div>
+
+            <div class="quests-grid">
+              <div class="quest-tile">
+                <span class="quest-num" aria-hidden="true">1</span>
+                <div>
+                  <h3>Join the Telegram channel</h3>
+                  <p>Join <a href="https://t.me/ABOCommunity" target="_blank" rel="noopener noreferrer">@ABOCommunity</a>, then link your wallet with <code>/claim</code>. Membership is checked automatically.</p>
+                  <span class="quest-reward">2,500 ABO</span>
+                </div>
+              </div>
+              <div class="quest-tile">
+                <span class="quest-num" aria-hidden="true">2</span>
+                <div>
+                  <h3>Follow &amp; post on X</h3>
+                  <p>Follow <a href="https://x.com/ABOCommunityy" target="_blank" rel="noopener noreferrer">@ABOCommunityy</a> and post about $ABO with the CA, then send <code>/submit x &lt;post link&gt;</code>.</p>
+                  <span class="quest-reward">5,000 ABO</span>
+                </div>
+              </div>
+              <div class="quest-tile">
+                <span class="quest-num" aria-hidden="true">3</span>
+                <div>
+                  <h3>Play Burn Runner</h3>
+                  <p>Play <a href="/game/">$ABO Burn Runner</a>, share your score on X, then send <code>/submit game &lt;post link&gt;</code>.</p>
+                  <span class="quest-reward">2,500 ABO</span>
+                </div>
+              </div>
+              <div class="quest-tile">
+                <span class="quest-num" aria-hidden="true">4</span>
+                <div>
+                  <h3>Vote for $ABO</h3>
+                  <p>Vote for $ABO on CoinSniper, Coinvote or CoinMooner, then send <code>/submit vote coinsniper</code>.</p>
+                  <span class="quest-reward">2,500 ABO</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 style="margin:0 0 8px">Rules &amp; payouts</h3>
+              <ul class="quests-rules">
+                <li>Up to <b>12,500 ABO</b> per wallet (all four quests).</li>
+                <li>1 Solana wallet per verified Telegram user, and 1 Telegram user per wallet. Each X post link can be used only once.</li>
+                <li>X, game and vote proofs are reviewed by the ABO Team to filter bots.</li>
+                <li>Verified rewards are paid in one daily evening batch, capped at <b>50,000 ABO</b> per day.</li>
+                <li>Never share your private key or seed phrase. The bot only asks for your public wallet address.</li>
+              </ul>
+            </div>
+
+            <div class="quests-cta">
+              <a class="btn btn-primary" href="https://t.me/ABOOfficialBot?start=quests" target="_blank" rel="noopener noreferrer">Start quests on @ABOOfficialBot</a>
+              <a class="btn btn-ghost" href="https://t.me/ABOCommunity" target="_blank" rel="noopener noreferrer">Join @ABOCommunity</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <section class="section" id="community" aria-labelledby="community-title">
         <div class="wrap">
           <article class="glass community-card">
@@ -851,5 +931,24 @@ Mint authority and freeze authority: revoked.</p>
     </footer>
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden>CA copied</div>
+    <script>
+      (function () {
+        var bal = document.getElementById("quests-pool-balance");
+        if (!bal) return;
+        function load() {
+          fetch("/api/rewards", { headers: { Accept: "application/json" } })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (typeof d.poolBalance !== "number") { bal.textContent = "Unavailable"; return; }
+              bal.textContent = d.poolBalance.toLocaleString("en-US", { maximumFractionDigits: 2 });
+              var fill = document.getElementById("quests-pool-fill");
+              if (fill && d.poolTarget) fill.style.width = Math.max(0, Math.min(100, (d.poolBalance / d.poolTarget) * 100)) + "%";
+            })
+            .catch(function () { bal.textContent = "Unavailable"; });
+        }
+        load();
+        setInterval(function () { if (!document.hidden) load(); }, 60000);
+      })();
+    </script>
   </body>
 </html>

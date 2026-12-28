@@ -223,6 +223,9 @@
     if (tg) tg.textContent = lang() === "tr" ? "Telegram Kanalı" : "Telegram Channel";
     if (chart.data) renderHead();
     if (grad.last) renderGrad(grad.last, grad.dex);
+    renderRewards();
+    var st = document.getElementById("rq-season-title");
+    if (st) st.textContent = rt("season");
   }
 
   /* ---------- game overlay ---------- */
@@ -521,10 +524,105 @@
     }).catch(function () { window.open(url, "_blank", "noopener"); });
   }
 
+
+  /* ---------- Earn $ABO: Community Quests (Reward Pool) ---------- */
+  var RQ = {
+    en: {
+      kicker: "Community rewards", title: "Earn $ABO — Community Quests",
+      sub: "Complete community quests and receive real $ABO in your Solana wallet. Verified by @ABOOfficialBot, paid every evening.",
+      pool: "Live Reward Pool", target: "/ 1,000,000 $ABO", wallet: "Transparent Reward Wallet", solscan: "View on Solscan",
+      unavailable: "Unavailable",
+      q1: "Join the Telegram channel", q1d: "Join @ABOCommunity, then link your wallet with /claim. Checked automatically.",
+      q2: "Follow & post on X", q2d: "Follow @ABOCommunityy and post about $ABO with the CA, then send /submit x <post link>.",
+      q3: "Play Burn Runner", q3d: "Play $ABO Burn Runner, share your score on X, then send /submit game <post link>.",
+      q4: "Vote for $ABO", q4d: "Vote on CoinSniper, Coinvote or CoinMooner, then send /submit vote coinsniper.",
+      rules: "Rules & payouts",
+      r1: "Up to 12,500 ABO per wallet (all four quests).",
+      r2: "1 Solana wallet per verified Telegram user, and 1 Telegram user per wallet.",
+      r3: "Each X post link can be used only once.",
+      r4: "X, game and vote proofs are reviewed by the ABO Team to filter bots.",
+      r5: "Verified rewards are paid in one daily evening batch, max 50,000 ABO per day.",
+      r6: "Only share your public wallet address. Never share a private key or seed phrase.",
+      cta: "Claim on @ABOOfficialBot", season: "Season 1 Proof Points (XP)",
+      playGame: "Play"
+    },
+    tr: {
+      kicker: "Topluluk ödülleri", title: "$ABO Kazan — Topluluk Görevleri",
+      sub: "Topluluk görevlerini tamamla ve gerçek $ABO\'yu Solana cüzdanına al. @ABOOfficialBot ile doğrulanır, her akşam ödenir.",
+      pool: "Canlı Ödül Havuzu", target: "/ 1.000.000 $ABO", wallet: "Şeffaf Ödül Cüzdanı", solscan: "Solscan\'de gör",
+      unavailable: "Alınamadı",
+      q1: "Telegram kanalına katıl", q1d: "@ABOCommunity kanalına katıl, sonra /claim ile cüzdanını bağla. Otomatik kontrol edilir.",
+      q2: "X\'te takip et ve paylaş", q2d: "@ABOCommunityy hesabını takip et, CA ile $ABO hakkında paylaşım yap, sonra /submit x <paylaşım linki> gönder.",
+      q3: "Burn Runner oyna", q3d: "$ABO Burn Runner oyna, skorunu X\'te paylaş, sonra /submit game <paylaşım linki> gönder.",
+      q4: "$ABO için oy ver", q4d: "CoinSniper, Coinvote veya CoinMooner\'da oy ver, sonra /submit vote coinsniper gönder.",
+      rules: "Kurallar ve ödemeler",
+      r1: "Cüzdan başına en fazla 12.500 ABO (dört görevin tamamı).",
+      r2: "Doğrulanmış her Telegram kullanıcısına 1 Solana cüzdanı, her cüzdana 1 Telegram kullanıcısı.",
+      r3: "Her X paylaşım linki yalnızca bir kez kullanılabilir.",
+      r4: "Botları elemek için X, oyun ve oy kanıtları ABO Team tarafından incelenir.",
+      r5: "Doğrulanan ödüller her akşam tek toplu ödemeyle gönderilir, günde en fazla 50.000 ABO.",
+      r6: "Yalnızca herkese açık cüzdan adresini paylaş. Özel anahtarını veya kurtarma ifadeni asla paylaşma.",
+      cta: "@ABOOfficialBot ile talep et", season: "Sezon 1 Proof Points (XP)",
+      playGame: "Oyna"
+    }
+  };
+  function rt(k) { return (RQ[lang()] && RQ[lang()][k]) || RQ.en[k] || k; }
+  var rewards = { balance: null, failed: false };
+  var REWARD_WALLET = "97BCg3ytT9KSJgrpjQjFFJHRVj5qWJXjGo7JnTkExZc8";
+
+  function renderRewards() {
+    var box = document.getElementById("rq-panel");
+    if (!box) return;
+    var locale = lang() === "tr" ? "tr-TR" : "en-US";
+    var bal = rewards.balance === null ? (rewards.failed ? rt("unavailable") : "—") : rewards.balance.toLocaleString(locale, { maximumFractionDigits: 2 });
+    var pct = rewards.balance === null ? 0 : Math.max(0, Math.min(100, (rewards.balance / 1000000) * 100));
+    var quests = [
+      ["1", "q1", "q1d", "2,500 ABO"], ["2", "q2", "q2d", "5,000 ABO"],
+      ["3", "q3", "q3d", "2,500 ABO"], ["4", "q4", "q4d", "2,500 ABO"]
+    ];
+    var html = '<div class="rq-head"><p class="x-kicker">' + esc(rt("kicker")) + '</p><h2 class="rq-title">' + esc(rt("title")) + '</h2><p class="x-sub">' + esc(rt("sub")) + "</p></div>" +
+      '<div class="rq-pool"><div class="rq-pool-row"><span class="rq-label"><span class="dot"></span>' + esc(rt("pool")) + '</span></div>' +
+      '<p class="rq-balance">' + esc(bal) + " <small>" + esc(rt("target")) + "</small></p>" +
+      '<div class="rq-bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div>' +
+      '<p class="rq-wallet"><span>' + esc(rt("wallet")) + "</span><code>" + REWARD_WALLET + '</code><a href="https://solscan.io/account/' + REWARD_WALLET + '" target="_blank" rel="noopener noreferrer">' + esc(rt("solscan")) + "</a></p></div>" +
+      '<div class="rq-list">' + quests.map(function (q) {
+        var desc = esc(rt(q[2]));
+        if (q[0] === "3") desc += ' <a href="' + SITE + '/game/" target="_blank" rel="noopener noreferrer">' + esc(rt("playGame")) + " →</a>";
+        return '<div class="rq-item"><span class="rq-num" aria-hidden="true">' + q[0] + '</span><div class="rq-body"><b>' + esc(rt(q[1])) + "</b><p>" + desc + '</p></div><span class="rq-reward">' + q[3] + "</span></div>";
+      }).join("") + "</div>" +
+      '<div class="rq-rules"><b>' + esc(rt("rules")) + "</b><ul>" + ["r1", "r2", "r3", "r4", "r5", "r6"].map(function (k) { return "<li>" + esc(rt(k)) + "</li>"; }).join("") + "</ul></div>" +
+      '<a class="btn btn-primary rq-cta" href="https://t.me/ABOOfficialBot?start=quests" target="_blank" rel="noopener noreferrer">' + esc(rt("cta")) + "</a>";
+    box.innerHTML = html;
+  }
+
+  function buildRewards() {
+    var tab = document.getElementById("tab-quests");
+    if (!tab || document.getElementById("rq-panel")) return;
+    var panel = document.createElement("article");
+    panel.className = "glass rq-panel";
+    panel.id = "rq-panel";
+    var head = tab.querySelector(".page-head");
+    if (head && head.nextSibling) tab.insertBefore(panel, head.nextSibling); else tab.appendChild(panel);
+    var season = document.createElement("div");
+    season.className = "section-head rq-season";
+    season.innerHTML = '<h2 id="rq-season-title"></h2>';
+    tab.insertBefore(season, panel.nextSibling);
+    renderRewards();
+    var st = document.getElementById("rq-season-title");
+    if (st) st.textContent = rt("season");
+  }
+
+  function loadRewards() {
+    return getJSON(API + "/api/rewards").then(function (d) {
+      rewards.balance = num(d && d.poolBalance);
+      rewards.failed = rewards.balance === null;
+    }).catch(function () { rewards.failed = true; }).then(renderRewards);
+  }
+
   /* ---------- boot ---------- */
-  function refreshAll() { loadGrad(); loadChart(); }
+  function refreshAll() { loadGrad(); loadChart(); loadRewards(); }
   function boot() {
-    buildProof(); buildCommunity(); buildOverlay(); bindChart(); bindKit(); applyI18n();
+    buildProof(); buildCommunity(); buildOverlay(); bindChart(); bindKit(); buildRewards(); applyI18n();
     new MutationObserver(applyI18n).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     refreshAll();
     setInterval(function () { if (!document.hidden && !gameOpen) refreshAll(); }, 60000);
