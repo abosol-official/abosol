@@ -2,7 +2,7 @@
   "redirects": [
     {
       "source": "/abo-proof.apk",
-      "destination": "https://github.com/abosol-official/abosol/releases/download/v1.2.0/abo-proof.apk",
+      "destination": "https://github.com/abosol-official/abosol/releases/download/v1.2.1/abo-proof.apk",
       "permanent": false
     }
   ]
