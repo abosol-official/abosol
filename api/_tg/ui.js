@@ -11,6 +11,7 @@ import {
 import { escapeHtml, progressBar } from "./handler.js";
 import { snapshot } from "./cache.js";
 import { telegramCall } from "./telegram.js";
+import { handleVoteScreenshot } from "./vote-screenshot.js";
 import { t, LANGS, LANG_NAMES, isSupportedLang, localeOf, DEFAULT_LANG } from "./i18n.js";
 
 const GAME_URL = "https://abosol.vercel.app/game/";
@@ -864,6 +865,8 @@ export async function handleInteractiveUpdate(update, token) {
   if (!message || !message.chat) return null;
   if (message.chat.type !== "private") return null;
   if (!message.from || message.from.is_bot) return null;
+  const screenshot = await handleVoteScreenshot(update, token);
+  if (screenshot) return screenshot;
   if (typeof message.text !== "string") return null;
   return handlePrivateText(message, token);
 }

@@ -434,6 +434,63 @@ export async function recheckTelegramQuest(telegramId, token) {
   });
 }
 
+/* ---------------- vote screenshot proofs ---------------- */
+
+// Persist immediately, before confirming to the user, applying only the screenshot fields
+// to the latest remote ledger so concurrent reviews or payouts are not overwritten.
+export async function saveVoteScreenshot({ telegramId, fileId, kind = "photo", updateId = null }) {
+  return withLedgerLock(async () => {
+    const id = String(telegramId);
+    if (!sessionOpen) {
+      const ledger = readLedger();
+      const vote = ledger.users?.[id]?.quests?.vote;
+      if (vote?.status !== "pending_review") return { saved: false, reason: "not_pending" };
+      vote.proofScreenshot = fileId;
+      vote.proofScreenshotType = kind;
+      vote.screenshotAt = new Date().toISOString();
+      writeLedger(ledger);
+      return { saved: true, site: vote.proof || "coinsniper", username: ledger.users[id].username || null };
+    }
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const latest = await loadLedger();
+      const user = latest.ledger.users?.[id];
+      const vote = user?.quests?.vote;
+      const sync = (source, sha) => {
+        const localChanged = memory && serialize(memory) !== baseText;
+        const merged = localChanged && baseText
+          ? mergeLedgers(JSON.parse(baseText), memory, source)
+          : clone(source);
+        memory = merged;
+        baseSha = sha;
+        baseText = serialize(source);
+      };
+      if (!vote || vote.status !== "pending_review") {
+        sync(latest.ledger, latest.sha);
+        return { saved: false, reason: "not_pending" };
+      }
+      if (updateId !== null && vote.screenshotUpdateId === updateId) {
+        sync(latest.ledger, latest.sha);
+        return { saved: true, duplicate: true, site: vote.proof || "coinsniper", username: user.username || null };
+      }
+      const now = new Date().toISOString();
+      vote.proofScreenshot = fileId;
+      vote.proofScreenshotType = kind;
+      vote.screenshotAt = now;
+      if (updateId !== null) vote.screenshotUpdateId = updateId;
+      latest.ledger.updatedAt = now;
+      try {
+        const newSha = await saveLedger(latest.ledger, latest.sha, "Save vote screenshot");
+        sync(latest.ledger, newSha);
+        return { saved: true, site: vote.proof || "coinsniper", username: user.username || null };
+      } catch (error) {
+        if (!error?.conflict) throw error;
+        await sleep(120 * (attempt + 1));
+      }
+    }
+    throw new Error("ledger save failed after retries");
+  });
+}
+
 /* ---------------- admin review ---------------- */
 
 export function listPending() {
