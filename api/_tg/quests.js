@@ -19,6 +19,39 @@ export const QUESTS = {
   vote: { id: "vote", reward: 2_500, title: "Vote for $ABO on CoinSniper / Coinvote / CoinMooner" },
 };
 export const QUEST_ORDER = ["telegram", "x_share", "game", "vote"];
+
+// "Invite a friend" referral rewards. Stored on the referrer as quests.referral_1 ... quests.referral_5
+// (one 1,000 ABO entry per valid referral), so each entry is paid and marked paid independently.
+export const REFERRAL_REWARD = 1_000;
+export const REFERRAL_MAX_VALID = 5;
+export const REFERRAL_CAP = REFERRAL_REWARD * REFERRAL_MAX_VALID; // 5,000 ABO per referrer, separate from the 12,500 quest cap
+export const REFERRAL_MAX_CREDITS_PER_DAY = 3; // rate limit: valid referrals credited per referrer per rolling 24h
+export const BOT_USERNAME = "ABOOfficialBot";
+const REFERRAL_KEY_RE = /^referral_[1-5]$/;
+
+export function isReferralKey(key) {
+  return REFERRAL_KEY_RE.test(String(key || ""));
+}
+
+export function referralKeysOf(user) {
+  return Object.keys(user?.quests || {}).filter(isReferralKey).sort();
+}
+
+export function inviteLinkFor(telegramId) {
+  return "https://t.me/" + BOT_USERNAME + "?start=ref_" + String(telegramId);
+}
+
+export function parseReferralPayload(payload) {
+  const m = String(payload || "").trim().match(/^ref_(\d{1,20})$/);
+  return m ? m[1] : null;
+}
+
+/** True when this Telegram id already appears in the ledger (user record or UI state). */
+export function isKnownToLedger(telegramId) {
+  const ledger = readLedger();
+  const id = String(telegramId);
+  return Boolean(ledger.users?.[id] || ledger.uiState?.[id]);
+}
 export const VOTE_SITES = ["coinsniper", "coinvote", "coinmooner"];
 
 // Telegram user ID of the @ABOCommunity channel creator (ABO Team), used for review commands.
@@ -275,10 +308,10 @@ export function questAmount(entry) {
 
 export function userTotals(user) {
   let paid = 0, verifiedUnpaid = 0, pendingReview = 0;
-  for (const id of QUEST_ORDER) {
+  for (const id of [...QUEST_ORDER, ...referralKeysOf(user)]) {
     const q = user?.quests?.[id];
     if (!q) continue;
-    const amt = questAmount(q) || QUESTS[id].reward;
+    const amt = questAmount(q) || (isReferralKey(id) ? REFERRAL_REWARD : QUESTS[id].reward);
     if (q.status === "paid") paid += amt;
     else if (q.status === "verified") verifiedUnpaid += amt;
     else if (q.status === "pending_review") pendingReview += amt;
@@ -297,7 +330,7 @@ export async function bindWallet({ from, wallet, token }) {
     const owner = ledger.wallets[wallet];
     if (owner && owner !== user.telegramId) return { ok: false, code: "wallet_taken" };
     if (user.wallet && user.wallet !== wallet) {
-      const hasPaid = QUEST_ORDER.some((id) => user.quests[id]?.status === "paid");
+      const hasPaid = [...QUEST_ORDER, ...referralKeysOf(user)].some((id) => user.quests[id]?.status === "paid");
       if (hasPaid) return { ok: false, code: "wallet_locked", wallet: user.wallet };
       delete ledger.wallets[user.wallet];
     }
@@ -437,4 +470,180 @@ export async function reviewQuest({ telegramId, quest, approve }) {
     writeLedger(ledger);
     return { ok: true, user: structuredClone(user), quest: q };
   });
+}
+
+/* ---------------- invite a friend (referrals) ---------------- */
+
+function activeReferralSlots(user) {
+  return referralKeysOf(user)
+    .map((key) => ({ key, entry: user.quests[key] }))
+    .filter((s) => s.entry && (s.entry.status === "verified" || s.entry.status === "paid"));
+}
+
+function ensureUserRecord(ledger, telegramId) {
+  const id = String(telegramId);
+  if (!ledger.users[id]) {
+    ledger.users[id] = {
+      telegramId: id, username: null, firstName: null, wallet: null, walletBoundAt: null,
+      quests: {}, createdAt: new Date().toISOString(),
+    };
+  }
+  ledger.users[id].quests ||= {};
+  return ledger.users[id];
+}
+
+/**
+ * Record that a NEW user started the bot through someone's invite link.
+ * knownBefore must be computed by the caller before any UI state is created for this update.
+ */
+export async function recordReferral({ from, referrerId, knownBefore }) {
+  if (!from || from.is_bot) return { recorded: false, reason: "bot" };
+  const hasName = Boolean(String(from.username || "").trim() || String(from.first_name || "").trim());
+  if (!hasName) return { recorded: false, reason: "no_name" };
+  const inviteeId = String(from.id);
+  const ref = String(referrerId || "");
+  if (!/^\d{1,20}$/.test(ref)) return { recorded: false, reason: "bad_ref" };
+  if (ref === inviteeId) return { recorded: false, reason: "self" };
+  if (knownBefore) return { recorded: false, reason: "not_new" };
+  return withLedgerLock(() => {
+    const ledger = readLedger();
+    if (ledger.users[inviteeId]?.referredBy) return { recorded: false, reason: "already" };
+    // A user record that already has a wallet or quests belongs to someone who used the bot before.
+    const prior = ledger.users[inviteeId];
+    if (prior && (prior.wallet || Object.keys(prior.quests || {}).length)) return { recorded: false, reason: "not_new" };
+    const user = getUser(ledger, from);
+    if (user.referredBy) return { recorded: false, reason: "already" };
+    user.referredBy = ref;
+    user.referredAt = new Date().toISOString();
+    user.referralStatus = "pending";
+    user.referralIsBot = Boolean(from.is_bot);
+    writeLedger(ledger);
+    return { recorded: true, referrerId: ref };
+  });
+}
+
+function walletUsedByOther(ledger, invitee) {
+  if (!invitee.wallet) return true;
+  const owner = ledger.wallets?.[invitee.wallet];
+  if (owner && String(owner) !== String(invitee.telegramId)) return true;
+  for (const other of Object.values(ledger.users)) {
+    if (String(other.telegramId) !== String(invitee.telegramId) && other.wallet === invitee.wallet) return true;
+  }
+  return false;
+}
+
+/**
+ * Re-evaluate referrals.
+ *  - referrerId: check everyone this referrer invited (used by the Invite friends screen)
+ *  - inviteeId: check the referral of this invitee, if any (used after wallet binding / membership checks)
+ * memberships: optional map inviteeId -> membership result, to avoid duplicate getChatMember calls.
+ */
+export async function evaluateReferrals({ referrerId = null, inviteeId = null, token, memberships = null } = {}) {
+  const ledger0 = readLedger();
+  const targets = new Set();
+  if (inviteeId) {
+    const inv = ledger0.users[String(inviteeId)];
+    if (inv?.referredBy) targets.add(String(inv.referredBy));
+  }
+  if (referrerId) targets.add(String(referrerId));
+  if (!targets.size) return { credited: [] };
+
+  const checks = { ...(memberships || {}) };
+  const toCheck = [];
+  for (const ref of targets) {
+    for (const u of Object.values(ledger0.users)) {
+      if (String(u.referredBy) !== ref) continue;
+      if (checks[u.telegramId]) continue;
+      // Only spend a getChatMember call when the result can change something.
+      if (u.referralStatus === "valid" || u.wallet) toCheck.push(String(u.telegramId));
+    }
+  }
+  for (const id of toCheck.slice(0, 25)) {
+    checks[id] = await checkChannelMembership(token, id);
+  }
+
+  return withLedgerLock(() => {
+    const ledger = readLedger();
+    const now = Date.now();
+    const credited = [];
+    let changed = false;
+    for (const ref of targets) {
+      const invitees = Object.values(ledger.users)
+        .filter((u) => String(u.referredBy) === ref)
+        .sort((a, b) => String(a.referredAt || "").localeCompare(String(b.referredAt || "")));
+      if (!invitees.length) continue;
+      const referrer = ensureUserRecord(ledger, ref);
+
+      // Revoke unpaid credits whose invitee left the channel or no longer has a wallet.
+      for (const inv of invitees) {
+        if (inv.referralStatus !== "valid" || !inv.referralSlot) continue;
+        const slot = referrer.quests[inv.referralSlot];
+        if (!slot || slot.status === "paid") continue;
+        const m = checks[inv.telegramId];
+        const left = m && m.state === "not_member";
+        if (left || !inv.wallet) {
+          referrer.quests[inv.referralSlot] = { ...slot, status: "rejected", rejectedAt: new Date().toISOString(), note: left ? "invitee left @ABOCommunity" : "invitee wallet unlinked" };
+          inv.referralStatus = "pending";
+          changed = true;
+        }
+      }
+
+      for (const inv of invitees) {
+        if (inv.referralStatus === "valid") continue;
+        if (inv.referralIsBot) continue;
+        if (String(inv.telegramId) === ref) continue;
+        if (!inv.wallet || walletUsedByOther(ledger, inv)) continue;
+        const m = checks[inv.telegramId];
+        if (!m || m.state !== "member") continue;
+        const active = activeReferralSlots(referrer);
+        if (active.length >= REFERRAL_MAX_VALID) break;
+        const recent = active.filter((s) => {
+          const t = Date.parse(s.entry.verifiedAt || "");
+          return Number.isFinite(t) && now - t < 24 * 60 * 60 * 1000;
+        }).length;
+        if (recent >= REFERRAL_MAX_CREDITS_PER_DAY) break;
+        let slotKey = null;
+        for (let i = 1; i <= REFERRAL_MAX_VALID; i++) {
+          const k = "referral_" + i;
+          const e = referrer.quests[k];
+          if (!e || e.status === "rejected") { slotKey = k; break; }
+        }
+        if (!slotKey) break;
+        const iso = new Date().toISOString();
+        referrer.quests[slotKey] = {
+          status: "verified", reward: REFERRAL_REWARD, inviteeId: String(inv.telegramId),
+          verifiedBy: "referral: getChatMember + wallet", verifiedAt: iso, submittedAt: inv.referredAt || iso,
+        };
+        inv.referralStatus = "valid";
+        inv.referralSlot = slotKey;
+        inv.referralValidAt = iso;
+        credited.push({ referrerId: ref, inviteeId: String(inv.telegramId), slot: slotKey });
+        changed = true;
+      }
+    }
+    if (changed) writeLedger(ledger);
+    return { credited };
+  });
+}
+
+export function referralStats(referrerId) {
+  const ledger = readLedger();
+  const ref = String(referrerId);
+  const referrer = ledger.users[ref];
+  const active = referrer ? activeReferralSlots(referrer) : [];
+  let pending = 0;
+  for (const u of Object.values(ledger.users)) {
+    if (String(u.referredBy) === ref && u.referralStatus !== "valid") pending++;
+  }
+  const sum = (list) => list.reduce((s, x) => s + (questAmount(x.entry) || REFERRAL_REWARD), 0);
+  return {
+    valid: active.length,
+    pending,
+    earned: sum(active),
+    paid: sum(active.filter((s) => s.entry.status === "paid")),
+    waiting: sum(active.filter((s) => s.entry.status === "verified")),
+    max: REFERRAL_MAX_VALID,
+    link: inviteLinkFor(ref),
+    hasWallet: Boolean(referrer?.wallet),
+  };
 }

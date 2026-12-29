@@ -5,6 +5,8 @@ import {
   bindWallet, submitQuest, getUserSnapshot, recheckTelegramQuest, listPending, reviewQuest,
   rewardPoolAddress, userTotals, isSolanaAddress, normalizeXStatus,
   getUiState, putUiState,
+  REFERRAL_REWARD, REFERRAL_MAX_VALID, REFERRAL_CAP,
+  isKnownToLedger, parseReferralPayload, recordReferral, evaluateReferrals, referralStats, referralKeysOf,
 } from "./quests.js";
 import { escapeHtml, progressBar } from "./handler.js";
 import { snapshot } from "./cache.js";
@@ -118,6 +120,7 @@ function homeKeyboard(user, lang) {
         { text: "🎮 Burn Runner", url: GAME_URL },
         { text: t(lang, "website"), url: SITE_URL },
       ],
+      [{ text: t(lang, "inviteBtn", { reward: fmt(REFERRAL_CAP, lang) }), callback_data: "m:invite" }],
       [{ text: t(lang, "langButton"), callback_data: "m:lang" }],
     ],
   };
@@ -148,6 +151,8 @@ function questsText(user, lang) {
   for (const id of QUEST_ORDER) {
     lines.push("• " + titles[id] + " (+" + fmt(QUESTS[id].reward, lang) + " ABO): " + statusMark(user, id, lang));
   }
+  const ref = referralStats(user?.telegramId || "");
+  lines.push("• " + t(lang, "qInvite") + " (+" + fmt(REFERRAL_REWARD, lang) + " ABO, " + t(lang, "inviteMaxShort", { max: fmt(REFERRAL_CAP, lang) }) + "): " + t(lang, "inviteCountShort", { valid: ref.valid, max: REFERRAL_MAX_VALID }));
   lines.push("", t(lang, "questsRules"));
   return lines.join("\n");
 }
@@ -159,6 +164,7 @@ function questsKeyboard(lang) {
       [{ text: t(lang, "btnX") + " (+" + fmt(QUESTS.x_share.reward, lang) + " ABO)", callback_data: "q:x" }],
       [{ text: "🎮 Burn Runner (+" + fmt(QUESTS.game.reward, lang) + " ABO)", callback_data: "q:game" }],
       [{ text: t(lang, "btnVote") + " (+" + fmt(QUESTS.vote.reward, lang) + " ABO)", callback_data: "q:vote" }],
+      [{ text: t(lang, "inviteBtn", { reward: fmt(REFERRAL_CAP, lang) }), callback_data: "m:invite" }],
       backRow(lang),
     ],
   };
@@ -251,6 +257,12 @@ async function statusView(from, token, lang) {
     const refreshed = await recheckTelegramQuest(from.id, token);
     if (refreshed?.user) user = refreshed.user;
   }
+  if (user?.referredBy) {
+    try {
+      await evaluateReferrals({ inviteeId: String(from.id), token });
+      user = getUserSnapshot(from.id) || user;
+    } catch {}
+  }
   if (!user) {
     const text = t(lang, "statusTitle") + "\n\n" + t(lang, "statusNotStarted");
     return { text, keyboard: { inline_keyboard: [[{ text: t(lang, "linkWallet"), callback_data: "m:wallet" }], backRow(lang)] } };
@@ -263,12 +275,55 @@ async function statusView(from, token, lang) {
     t(lang, "walletLabel") + (user.wallet ? "<code>" + escapeHtml(user.wallet) + "</code>" : t(lang, "notLinked")),
     "",
     ...QUEST_ORDER.map((id) => "• " + titles[id] + " (" + fmt(QUESTS[id].reward, lang) + " ABO): " + statusMark(user, id, lang)),
+    referralStatusLine(user, lang),
     "",
     t(lang, "verifiedWaiting") + "<b>" + fmt(totals.verifiedUnpaid, lang) + " ABO</b>",
     t(lang, "inReview") + "<b>" + fmt(totals.pendingReview, lang) + " ABO</b>",
     t(lang, "paid") + "<b>" + fmt(totals.paid, lang) + " ABO</b>",
   ];
   return { text: lines.join("\n"), keyboard: { inline_keyboard: [backRow(lang)] } };
+}
+
+function referralStatusLine(user, lang) {
+  const keys = referralKeysOf(user);
+  const active = keys.filter((k) => ["verified", "paid"].includes(user.quests[k]?.status));
+  const paid = keys.filter((k) => user.quests[k]?.status === "paid").length;
+  const amount = active.reduce((s, k) => s + Number(user.quests[k]?.reward || REFERRAL_REWARD), 0);
+  return "• " + t(lang, "sInvite") + " (" + t(lang, "inviteCountShort", { valid: active.length, max: REFERRAL_MAX_VALID }) + "): <b>" + fmt(amount, lang) + " ABO</b>"
+    + (paid ? " · " + t(lang, "paid") + "<b>" + fmt(paid * REFERRAL_REWARD, lang) + " ABO</b>" : "");
+}
+
+async function inviteView(from, token, lang) {
+  // Re-check pending invitees (membership + wallet) before showing the counts.
+  try { await evaluateReferrals({ referrerId: String(from.id), token }); } catch {}
+  const stats = referralStats(from.id);
+  const link = stats.link;
+  const shareText = t(lang, "inviteShareText");
+  const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(shareText);
+  const lines = [
+    t(lang, "inviteTitle"),
+    "",
+    t(lang, "inviteBody", { reward: fmt(REFERRAL_REWARD, lang), max: REFERRAL_MAX_VALID, cap: fmt(REFERRAL_CAP, lang) }),
+    "",
+    t(lang, "inviteLinkLabel"),
+    "<code>" + escapeHtml(link) + "</code>",
+    "",
+    t(lang, "inviteSteps", { channel: CHANNEL }),
+    "",
+    t(lang, "inviteValid") + "<b>" + stats.valid + " / " + REFERRAL_MAX_VALID + "</b>",
+    t(lang, "invitePending") + "<b>" + stats.pending + "</b>",
+    t(lang, "inviteEarned") + "<b>" + fmt(stats.earned, lang) + " ABO</b>" + (stats.paid ? " (" + t(lang, "paid") + fmt(stats.paid, lang) + " ABO)" : ""),
+    "",
+    t(lang, "inviteRules", { cap: fmt(REFERRAL_CAP, lang), daily: fmt(DAILY_CAP, lang) }),
+  ];
+  if (!stats.hasWallet) lines.push("", t(lang, "inviteNeedWallet"));
+  const rows = [
+    [{ text: t(lang, "inviteShare"), url: shareUrl }],
+    [{ text: t(lang, "inviteRefresh"), callback_data: "m:invite" }],
+  ];
+  if (!stats.hasWallet) rows.push([{ text: t(lang, "linkWallet"), callback_data: "m:wallet" }]);
+  rows.push(backRow(lang));
+  return { text: lines.join("\n"), keyboard: { inline_keyboard: rows } };
 }
 
 function walletPrompt(lang, user) {
@@ -393,6 +448,7 @@ async function renderScreen(screen, from, token, lang) {
   if (screen === "game") return gameQuestView(lang);
   if (screen === "vote") return voteQuestView(from, lang);
   if (screen === "lang") return languageView(lang);
+  if (screen === "invite") return inviteView(from, token, lang);
   return { text: homeText(user, lang, from.first_name), keyboard: homeKeyboard(user, lang) };
 }
 
@@ -401,6 +457,7 @@ async function telegramQuestView(from, token, lang, recheck) {
   if (recheck && user?.wallet) {
     const refreshed = await recheckTelegramQuest(from.id, token);
     if (refreshed?.user) user = refreshed.user;
+    try { await evaluateReferrals({ inviteeId: String(from.id), token, memberships: refreshed?.membership ? { [String(from.id)]: refreshed.membership } : null }); } catch {}
   }
   const tg = user?.quests?.telegram;
   const joined = tg?.status === "verified" || tg?.status === "paid";
@@ -489,6 +546,10 @@ function argsOf(text) {
 
 async function bindAndReply(token, chatId, from, wallet, lang, messageId) {
   const result = await bindWallet({ from, wallet, token });
+  if (result.ok) {
+    const memberships = result.membership ? { [String(from.id)]: result.membership } : null;
+    try { await evaluateReferrals({ inviteeId: String(from.id), token, memberships }); } catch {}
+  }
   const text = bindResultText(result, wallet, lang);
   const user = currentUser(from);
   const keyboard = homeKeyboard(user, lang);
@@ -500,6 +561,8 @@ async function handlePrivateText(message, token) {
   const from = message.from;
   const chatId = message.chat.id;
   const text = message.text || "";
+  // Decide "new to the ledger" before sessionOf() creates UI state for this user.
+  const knownBefore = isKnownToLedger(from.id);
   const s = sessionOf(from);
   const lang = langOf(s);
   const command = commandOf(text);
@@ -511,7 +574,21 @@ async function handlePrivateText(message, token) {
     return { handled: true };
   }
 
+  if (command === "invite") {
+    s.awaiting = null;
+    s.screen = "invite";
+    const view = await inviteView(from, token, lang);
+    await send(token, chatId, view.text, view.keyboard);
+    return { handled: true };
+  }
+
   if (command === "start" || command === "menu" || command === "quests" || command === "help") {
+    if (command === "start") {
+      const referrerId = parseReferralPayload(argsOf(text)[0]);
+      if (referrerId) {
+        try { await recordReferral({ from, referrerId, knownBefore }); } catch {}
+      }
+    }
     s.awaiting = null;
     s.screen = command === "quests" ? "quests" : "home";
     const view = await renderScreen(s.screen, from, token, lang);
@@ -723,6 +800,7 @@ async function handleCallback(query, token) {
     "m:burn": "burn",
     "m:grad": "grad",
     "m:wallet": "wallet",
+    "m:invite": "invite",
     "q:tg": "tg",
     "q:x": "x",
     "q:game": "game",
