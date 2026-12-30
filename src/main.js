@@ -360,6 +360,19 @@ function renderBurns(burns) {
     date.textContent = formatBurnDate(burn);
     meta.append(date);
 
+    const wallet = typeof burn.authority === "string" ? burn.authority : "";
+    if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(wallet)) {
+      const who = document.createElement("a");
+      who.className = "burn-link burn-wallet";
+      who.href = "https://solscan.io/account/" + wallet;
+      who.target = "_blank";
+      who.rel = "noopener noreferrer";
+      who.textContent = "Wallet " + wallet.slice(0, 4) + "…" + wallet.slice(-4);
+      who.title = wallet;
+      who.setAttribute("aria-label", "Burner wallet " + wallet + " on Solscan");
+      meta.append(who);
+    }
+
     const url = safeSolscanUrl(burn);
     if (burn.source === "on-chain" || url) {
       const badge = document.createElement("span");
