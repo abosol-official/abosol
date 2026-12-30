@@ -4,6 +4,8 @@
 import { handleQuestCommand } from "./quest-commands.js";
 import { handleInteractiveUpdate } from "./ui.js";
 import { telegramCall } from "./telegram.js";
+import { getUiState } from "./quests.js";
+import { t, isSupportedLang, DEFAULT_LANG } from "./i18n.js";
 
 export const CA = "4XuSGx6tgKVkW2XNFQy15zbUg3AzgNVQKz1yRmgBpump";
 export const BONDING_CURVE = "HaPw2UQon1ko2Q4MKSFvPTx4ut7aXm6BacSVPFshcz2L";
@@ -416,6 +418,18 @@ export async function buildResponse(update) {
 
   const command = commandOf(message.text);
   if (!command) return null;
+
+  if (command === "tournament") {
+    const s = message.from ? getUiState(message.from.id) : null;
+    const lang = s && s.langExplicit === true && isSupportedLang(s.lang) ? s.lang : DEFAULT_LANG;
+    return {
+      chatId: message.chat.id,
+      text: [t(lang, "tournamentTitle"), "", t(lang, "tournamentIntro"), "", '<a href="https://t.me/ABOOfficialBot?start=tournament">@ABOOfficialBot</a>'].join("\n"),
+      parseMode: "HTML",
+      replyTo: message.message_id,
+    };
+  }
+  if (command === "tcount") return null;
 
   const questReply = await handleQuestCommand(command, message, process.env.TELEGRAM_BOT_TOKEN);
   if (questReply) return questReply;

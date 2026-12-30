@@ -1,6 +1,8 @@
 // ABO Official Bot — UI translations.
 // Default language is always English. A language is stored only when the user picks it explicitly.
 
+import { TOURNAMENT_DICT } from "./tournament-i18n.js";
+
 export const DEFAULT_LANG = "en";
 export const LANGS = ["en", "tr", "es", "ru", "zh", "ar", "fr", "de"];
 
@@ -1114,6 +1116,7 @@ const de = {
 };
 
 export const DICT = { en, tr, es, ru, zh, ar, fr, de };
+for (const lang of LANGS) Object.assign(DICT[lang], TOURNAMENT_DICT[lang]);
 
 export function t(lang, key, vars) {
   const table = DICT[lang] || DICT.en;

@@ -5,6 +5,7 @@ import {
   bindWallet, submitQuest, getUserSnapshot, recheckTelegramQuest, listPending, reviewQuest,
   rewardPoolAddress, userTotals, isSolanaAddress, normalizeXStatus,
   getUiState, putUiState,
+  registerTournament, getTournamentEntry, listTournamentRegistrations, isTournamentOpen, TOURNAMENT_OWNER_ID,
   REFERRAL_REWARD, REFERRAL_MAX_VALID, REFERRAL_CAP,
   isKnownToLedger, parseReferralPayload, recordReferral, evaluateReferrals, referralStats, referralKeysOf,
 } from "./quests.js";
@@ -112,6 +113,7 @@ function homeKeyboard(user, lang) {
         { text: t(lang, "questsBtn", { max: fmt(MAX_PER_WALLET, lang) }), callback_data: "m:quests" },
         { text: t(lang, "myStatus"), callback_data: "m:status" },
       ],
+      [{ text: t(lang, "tournamentBtn"), callback_data: "m:tournament" }],
       [
         { text: t(lang, "priceBtn"), callback_data: "m:price" },
         { text: t(lang, "burnBtn"), callback_data: "m:burn" },
@@ -436,8 +438,81 @@ function languageView(lang) {
   return { text: t(lang, "langTitle") + "\n\n" + t(lang, "langIntro"), keyboard: { inline_keyboard: rows } };
 }
 
+function tournamentNav(lang) {
+  return [[{ text: t(lang, "tournamentBtn"), callback_data: "m:tournament" }], backRow(lang)];
+}
+
+function tournamentView(from, lang) {
+  const user = currentUser(from);
+  const entry = getTournamentEntry(from.id);
+  const lines = [t(lang, "tournamentTitle"), "", t(lang, "tournamentIntro")];
+  const rows = [];
+  if (entry) {
+    lines.push("", t(lang, "tournamentAlready", { number: escapeHtml(entry.number) }));
+  } else if (!isTournamentOpen()) {
+    lines.push("", t(lang, "tournamentClosed"));
+  } else {
+    if (!user?.wallet) {
+      lines.push("", t(lang, "tournamentNeedWallet"));
+      rows.push([{ text: t(lang, "linkWallet"), callback_data: "t:wallet" }]);
+    }
+    rows.push([{ text: t(lang, "tournamentRegister"), callback_data: "t:register" }]);
+  }
+  rows.push(backRow(lang));
+  return { text: lines.join("\n"), keyboard: { inline_keyboard: rows } };
+}
+
+async function tournamentRegisterView(from, lang) {
+  let result;
+  try {
+    result = await registerTournament(from);
+  } catch (error) {
+    console.error("ABO Official Bot tournament registration error:", String(error?.message || "unknown").slice(0, 200));
+    result = { code: "error" };
+  }
+  if (result.code === "registered") {
+    const time = new Date(result.registration.registeredAt).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+    return {
+      text: t(lang, "tournamentSuccess", { number: escapeHtml(result.registration.number), time }),
+      keyboard: { inline_keyboard: [backRow(lang)] },
+    };
+  }
+  if (result.code === "already") {
+    return {
+      text: t(lang, "tournamentAlready", { number: escapeHtml(result.registration.number) }),
+      keyboard: { inline_keyboard: [backRow(lang)] },
+    };
+  }
+  if (result.code === "no_wallet") {
+    return {
+      text: t(lang, "tournamentNeedWallet"),
+      keyboard: { inline_keyboard: [[{ text: t(lang, "linkWallet"), callback_data: "t:wallet" }], ...tournamentNav(lang)] },
+    };
+  }
+  const text = result.code === "closed" ? t(lang, "tournamentClosed")
+    : result.code === "wallet_taken" ? t(lang, "errWalletTaken")
+    : t(lang, "tournamentError");
+  return { text, keyboard: { inline_keyboard: tournamentNav(lang) } };
+}
+
+async function sendTournamentCount(token, chatId) {
+  const entries = listTournamentRegistrations();
+  let chunk = "<b>🏆 Burn Runner Tournament — registrations: " + entries.length + "</b>\n";
+  for (const entry of entries) {
+    const who = entry.username ? "@" + escapeHtml(entry.username) : "(no username) <code>" + escapeHtml(entry.telegramId) + "</code>";
+    const line = "#" + escapeHtml(entry.number) + " " + who;
+    if (chunk.length + line.length + 1 > 3500) {
+      await send(token, chatId, chunk);
+      chunk = "";
+    }
+    chunk += "\n" + line;
+  }
+  await send(token, chatId, chunk);
+}
+
 async function renderScreen(screen, from, token, lang) {
   const user = currentUser(from);
+  if (screen === "tournament") return tournamentView(from, lang);
   if (screen === "quests") return { text: questsText(user, lang), keyboard: questsKeyboard(lang) };
   if (screen === "status") return statusView(from, token, lang);
   if (screen === "price") return priceView(lang);
@@ -554,6 +629,11 @@ async function bindAndReply(token, chatId, from, wallet, lang, messageId) {
   const text = bindResultText(result, wallet, lang);
   const user = currentUser(from);
   const keyboard = homeKeyboard(user, lang);
+  const s = sessionOf(from);
+  if (result.ok && s.returnTo === "tournament") {
+    delete s.returnTo;
+    keyboard.inline_keyboard.unshift([{ text: t(lang, "tournamentBtn"), callback_data: "m:tournament" }]);
+  }
   await show(token, chatId, messageId, text, keyboard);
   return result;
 }
@@ -567,6 +647,21 @@ async function handlePrivateText(message, token) {
   const s = sessionOf(from);
   const lang = langOf(s);
   const command = commandOf(text);
+
+  if (command === "tcount") {
+    if (!isAdmin(from) || String(from.id) !== TOURNAMENT_OWNER_ID) return { handled: false };
+    await sendTournamentCount(token, chatId);
+    return { handled: true };
+  }
+
+  if (command === "tournament" || (command === "start" && (argsOf(text)[0] || "").toLowerCase() === "tournament")) {
+    s.awaiting = null;
+    delete s.returnTo;
+    s.screen = "tournament";
+    const view = tournamentView(from, lang);
+    await send(token, chatId, view.text, view.keyboard);
+    return { handled: true };
+  }
 
   if (command === "lang" || command === "language") {
     s.screen = "lang";
@@ -788,6 +883,25 @@ async function handleCallback(query, token) {
     }
     s.screen = "home";
     const view = await renderScreen("home", from, token, lang);
+    await answer;
+    await show(token, chatId, messageId, view.text, view.keyboard);
+    return { handled: true };
+  }
+
+  if (data === "t:wallet") {
+    s.awaiting = "wallet";
+    s.screen = "wallet";
+    s.returnTo = "tournament";
+    const view = walletPrompt(lang, currentUser(from));
+    await answer;
+    await show(token, chatId, messageId, view.text, { inline_keyboard: tournamentNav(lang) });
+    return { handled: true };
+  }
+  if (data === "m:tournament" || data === "t:register") {
+    s.awaiting = null;
+    delete s.returnTo;
+    s.screen = "tournament";
+    const view = data === "t:register" ? await tournamentRegisterView(from, lang) : tournamentView(from, lang);
     await answer;
     await show(token, chatId, messageId, view.text, view.keyboard);
     return { handled: true };

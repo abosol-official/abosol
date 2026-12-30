@@ -190,6 +190,29 @@ function mergeLedgers(base, local, remote) {
   }
   for (const key of Object.keys(local)) {
     if (["users", "wallets", "proofs", "uiState", "payouts", "updatedAt"].includes(key)) continue;
+    if (key === "tournament" && local.tournament && remote.tournament && local.tournament.id === remote.tournament.id) {
+      if (JSON.stringify(base.tournament) === JSON.stringify(local.tournament)) continue;
+      const merged = { ...clone(remote.tournament) };
+      for (const field of Object.keys(local.tournament)) {
+        if (field === "registrations") continue;
+        if (JSON.stringify(base.tournament?.[field]) !== JSON.stringify(local.tournament[field])) merged[field] = clone(local.tournament[field]);
+      }
+      merged.registrations = { ...clone(remote.tournament.registrations || {}) };
+      for (const [id, entry] of Object.entries(local.tournament.registrations || {})) {
+        const before = base.tournament?.registrations?.[id];
+        if (JSON.stringify(before) === JSON.stringify(entry)) continue;
+        if (merged.registrations[id]) {
+          if (before) merged.registrations[id] = { ...merged.registrations[id], wallet: entry.wallet };
+        } else {
+          const added = clone(entry);
+          const used = Object.values(merged.registrations).map((r) => Number(r.number) || 0);
+          if (used.includes(Number(added.number))) added.number = Math.max(0, ...used) + 1;
+          merged.registrations[id] = added;
+        }
+      }
+      out.tournament = merged;
+      continue;
+    }
     if (JSON.stringify(base[key]) !== JSON.stringify(local[key])) out[key] = clone(local[key]);
   }
   return normalizeLedger(out);
@@ -336,6 +359,8 @@ export async function bindWallet({ from, wallet, token }) {
     }
     user.wallet = wallet;
     user.walletBoundAt ||= new Date().toISOString();
+    const tournamentEntry = ledger.tournament?.registrations?.[user.telegramId];
+    if (tournamentEntry) tournamentEntry.wallet = wallet;
     ledger.wallets[wallet] = user.telegramId;
 
     const tg = user.quests.telegram;
@@ -703,4 +728,93 @@ export function referralStats(referrerId) {
     link: inviteLinkFor(ref),
     hasWallet: Boolean(referrer?.wallet),
   };
+}
+
+/* ---------------- free Burn Runner tournament pre-registration ---------------- */
+
+export const TOURNAMENT_OWNER_ID = "8945763686";
+
+export function emptyTournament() {
+  return { id: "burn-runner-1", status: "registration", registrations: {} };
+}
+
+export function listTournamentRegistrations() {
+  return Object.values(readLedger().tournament?.registrations || {})
+    .map((entry) => ({ ...entry }))
+    .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0)
+      || String(a.registeredAt).localeCompare(String(b.registeredAt)));
+}
+
+export function getTournamentEntry(telegramId) {
+  const regs = readLedger().tournament?.registrations || {};
+  const id = String(telegramId);
+  return Object.hasOwn(regs, id) ? structuredClone(regs[id]) : null;
+}
+
+export function isTournamentOpen() {
+  const tournament = readLedger().tournament;
+  return !tournament || tournament.status === "registration";
+}
+
+function addTournamentRegistration(ledger, from) {
+  const id = String(from.id);
+  const tournament = ledger.tournament || emptyTournament();
+  const regs = tournament.registrations || {};
+  if (Object.hasOwn(regs, id)) return { code: "already", registration: structuredClone(regs[id]) };
+  if (tournament.status !== "registration") return { code: "closed" };
+  const user = ledger.users?.[id];
+  const wallet = user?.wallet;
+  if (!wallet) return { code: "no_wallet" };
+  const owner = ledger.wallets?.[wallet];
+  const otherUser = Object.values(ledger.users || {}).some((u) => String(u.telegramId) !== id && u.wallet === wallet);
+  const otherRegistration = Object.values(regs).some((r) => String(r.telegramId) !== id && r.wallet === wallet);
+  if ((owner && String(owner) !== id) || otherUser || otherRegistration) return { code: "wallet_taken" };
+
+  const now = new Date().toISOString();
+  const number = Object.values(regs).reduce((max, r) => Math.max(max, Number(r.number) || 0), 0) + 1;
+  const registration = {
+    telegramId: id,
+    username: from.username || user.username || null,
+    wallet,
+    registeredAt: now,
+    number,
+  };
+  ledger.tournament = tournament;
+  tournament.registrations = regs;
+  regs[id] = registration;
+  ledger.updatedAt = now;
+  return { code: "registered", registration: structuredClone(registration) };
+}
+
+/** Save the registration to the latest ledger before the bot confirms it to the user. */
+export async function registerTournament(from) {
+  if (!from || from.id === undefined || from.is_bot) return { code: "closed" };
+  return withLedgerLock(async () => {
+    if (!sessionOpen) return addTournamentRegistration(readLedger(), from);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const latest = await loadLedger();
+      const localChanged = memory && serialize(memory) !== baseText;
+      const current = localChanged && baseText
+        ? mergeLedgers(JSON.parse(baseText), memory, latest.ledger)
+        : clone(latest.ledger);
+      const result = addTournamentRegistration(current, from);
+      if (result.code !== "registered") {
+        memory = current;
+        baseSha = latest.sha;
+        baseText = serialize(latest.ledger);
+        return result;
+      }
+      try {
+        const newSha = await saveLedger(current, latest.sha, "Register Burn Runner tournament player");
+        memory = current;
+        baseSha = newSha;
+        baseText = serialize(current);
+        return result;
+      } catch (error) {
+        if (!error?.conflict) throw error;
+        await sleep(120 * (attempt + 1));
+      }
+    }
+    throw new Error("tournament registration failed after retries");
+  });
 }
