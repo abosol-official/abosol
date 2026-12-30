@@ -93,8 +93,8 @@ export async function handleVoteScreenshot(update, token) {
 
   await reply(
     tr
-      ? "✅ Ekran görüntüsü alındı. Oyunuzu doğrulayacağız ve doğrulanan oyların ödülünü bir sonraki günlük ödül dağıtımında (22:00 TRT) göndereceğiz."
-      : "✅ Screenshot received. We'll verify your vote and pay verified votes in the next daily reward distribution (22:00 TRT).",
+      ? "✅ Ekran görüntüsü alındı. Oyunuzu doğrulayacağız ve doğrulanan oyların ödülünü bir sonraki günlük ödül dağıtımında (19:00 UTC) göndereceğiz."
+      : "✅ Screenshot received. We'll verify your vote and pay verified votes in the next daily reward distribution (19:00 UTC).",
   );
   return { handled: true, screenshot: true };
 }
