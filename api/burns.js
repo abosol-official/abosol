@@ -14,25 +14,26 @@ const TX_CONCURRENCY = 8;
 const SCAN_BUDGET_MS = 8000;
 const RPC_TIMEOUT_MS = 6000;
 
-// Public Solana mainnet RPC endpoints. Full-history endpoints first; publicnode
-// only keeps recent history, which is still enough to find burns newer than the snapshot.
+// Public Solana mainnet RPC endpoints. Full-history endpoint first; other endpoints
+// can return empty histories and must not be treated as a complete scan in that case.
 const RPC_ENDPOINTS = [
-  "https://solana-rpc.publicnode.com",
-  "https://solana.api.pocket.network",
   "https://api.mainnet-beta.solana.com",
+  "https://solana.api.pocket.network",
+  "https://solana-rpc.publicnode.com",
 ];
 // Max time spent on one endpoint before trying the next.
 const ENDPOINT_BUDGET_MS = 4500;
 
-// Newest mint transaction at the time the snapshot below was verified (2026-12-30 18:38:02 UTC).
+// Newest mint transaction at the time the snapshot below was verified (2026-12-30 21:28:30 UTC).
 // Only mint transactions newer than this cursor are fetched live.
-const SNAPSHOT_CURSOR = "dAR2jgYA94DbUpZp2GudZWzGRRAtQXajnNZbNPpBeTEyauHa3Vgb4dUFU6dP1oU9jtTUm1HoCqYjX2NsrsP4TTd";
-const SNAPSHOT_CURSOR_TIME = 1798655882;
+const SNAPSHOT_CURSOR = "5TbGRCyJ9qwbTHApGLAJ55XZtBGGwE3dXRgmVuRrG9WkxXFQVTwJmE7PvBkUJetmFyxBx2UbCqY9TG4UPdd66eUe";
+const SNAPSHOT_CURSOR_TIME = 1798666110;
 
 // Every verified on-chain $ABO burn from launch until the cursor, from any wallet.
 // Found by scanning the full mint history; their sum equals the on-chain burned supply
-// (initial supply - current supply = 12,996,810.659195 ABO).
+// (initial supply - current supply = 13,949,836.417602 ABO).
 const SNAPSHOT_BURNS = [
+  { signature: "3ZjULkNZCk146kUFXmyCvBV4cQzV89oJ6P23Bex3XPRbhyUtddw6btR8MRKRZkGWWEb99AcfMNrm7QoUjg2gdj8Y", blockTime: 1798665350, rawAmount: "953025758407", authority: "D5nmCdR97dA1PQ83EBGDWwgDffrqdfJuN6UhCsXmhw68" },
   { signature: "3G8Wghw289b3YQQE7CpDTmhT5zyMPgDDo2FnZR1WcBHynrA3kJDrNhF4uwXh1mDC9nKtSAJqbB3Wqt92K6DvAf8", blockTime: 1798653910, rawAmount: "2500000000", authority: "6c9ZHdx5rM8NkfEmVmbdze5Ey2QKcEvprmdvmUTvQZmc" },
   { signature: "5sHdFHKhQxmZdmQgEwtry41c9HQvfkz5L4rfzNNQ246SqsNBeqBbpgekXnn9KmvmrkhuYskUjbThtTxZ1gXH3Qgh", blockTime: 1798599445, rawAmount: "10000000000", authority: "T8r6Rkm43i2qycGMjLH5iq1uesXtho6ZUsRCNhskdVz" },
   { signature: "53LXK4eKb5vLKzXn6R4WjnXGbzTK2SrSrFY4hTXyNmsVMPCP66XFUK7pM5fZbS3NCZNk3u7jHNRsprGk2mATFC3L", blockTime: 1798555936, rawAmount: "150000000000", authority: "D5nmCdR97dA1PQ83EBGDWwgDffrqdfJuN6UhCsXmhw68" },
@@ -198,10 +199,11 @@ async function listNewerSignatures(endpoint, cursor, cursorTime, deadline) {
   }
   const oldest = newer.length ? newer[newer.length - 1] : null;
   // Complete when the cursor was found, or when the endpoint ran out of history after
-  // going back past the cursor's time (cursor itself pruned), or returned nothing newer.
+  // going back past the cursor's time (cursor itself pruned). An empty response does not
+  // prove that there are no newer transactions, because some endpoints omit mint history.
   const complete =
     reachedCursor ||
-    (exhausted && (!oldest || (Number.isFinite(oldest.blockTime) && oldest.blockTime <= cursorTime)));
+    (exhausted && oldest && Number.isFinite(oldest.blockTime) && oldest.blockTime <= cursorTime);
   return { newer, complete, newest: newer.length ? newer[0] : null };
 }
 
