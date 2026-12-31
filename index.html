@@ -950,5 +950,65 @@ Mint authority and freeze authority: revoked.</p>
         setInterval(function () { if (!document.hidden) load(); }, 60000);
       })();
     </script>
+    <script>
+      (function () {
+        var logo = document.querySelector("header .wordmark");
+        if (!logo) return;
+        var taps = [];
+        var popup = null;
+        var timer = 0;
+        logo.style.touchAction = "manipulation";
+        logo.style.webkitUserSelect = "none";
+        logo.style.userSelect = "none";
+        logo.style.webkitTapHighlightColor = "transparent";
+
+        function close() {
+          clearTimeout(timer);
+          if (popup) popup.remove();
+          popup = null;
+        }
+
+        function show() {
+          close();
+          popup = document.createElement("div");
+          popup.id = "abo-secret-message";
+          popup.setAttribute("role", "status");
+          popup.setAttribute("aria-live", "polite");
+          popup.style.cssText = "position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1000;box-sizing:border-box;width:min(440px,calc(100vw - 32px));display:flex;align-items:center;gap:12px;padding:14px 12px 14px 18px;border:1px solid rgba(20,241,149,.45);border-radius:18px;background:linear-gradient(135deg,rgba(32,20,55,.98),#101624 70%);color:#f4f7fb;box-shadow:0 16px 48px rgba(0,0,0,.5),0 0 24px rgba(20,241,149,.12);font:500 14px/1.5 Inter,'Segoe UI',sans-serif;text-align:left;";
+
+          var text = document.createElement("p");
+          text.style.cssText = "margin:0;flex:1;";
+          text.textContent = "One day $ABO will reach $1. Not a promise, a belief. If you found this, you're early. 🔥";
+
+          var button = document.createElement("button");
+          button.type = "button";
+          button.setAttribute("aria-label", "Close");
+          button.textContent = "×";
+          button.style.cssText = "flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#f4f7fb;font-size:22px;line-height:1;cursor:pointer;";
+          button.addEventListener("click", close);
+
+          popup.appendChild(text);
+          popup.appendChild(button);
+          document.body.appendChild(popup);
+          timer = setTimeout(close, 7000);
+        }
+
+        logo.addEventListener("click", function (event) {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          var now = Date.now();
+          taps = taps.filter(function (t) { return now - t <= 3000; });
+          taps.push(now);
+          if (taps.length >= 5) {
+            taps = [];
+            event.preventDefault();
+            show();
+          }
+        });
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && popup) close();
+        });
+      })();
+    </script>
   </body>
 </html>
